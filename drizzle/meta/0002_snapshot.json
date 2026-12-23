@@ -1,0 +1,327 @@
+{
+  "id": "16631d9d-99b4-4b35-b265-7457b2ce96be",
+  "prevId": "083c6496-52c7-40f5-b96c-66a6ccda90a5",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.adjuntos": {
+      "name": "adjuntos",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "nota_id": {
+          "name": "nota_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "nombre_original": {
+          "name": "nombre_original",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tipo": {
+          "name": "tipo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tamano": {
+          "name": "tamano",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ruta": {
+          "name": "ruta",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "creado_en": {
+          "name": "creado_en",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "adjuntos_nota_idx": {
+          "name": "adjuntos_nota_idx",
+          "columns": [
+            {
+              "expression": "nota_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "adjuntos_ruta_unique": {
+          "name": "adjuntos_ruta_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "ruta"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "adjuntos_tipo_check": {
+          "name": "adjuntos_tipo_check",
+          "value": "\"adjuntos\".\"tipo\" in ('image/jpeg', 'image/png', 'image/webp', 'image/gif')"
+        },
+        "adjuntos_tamano_check": {
+          "name": "adjuntos_tamano_check",
+          "value": "\"adjuntos\".\"tamano\" > 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.notas": {
+      "name": "notas",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "padre_id": {
+          "name": "padre_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "en_inbox": {
+          "name": "en_inbox",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "titulo": {
+          "name": "titulo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
+        "contenido": {
+          "name": "contenido",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "texto_busqueda": {
+          "name": "texto_busqueda",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "primera_linea": {
+          "name": "primera_linea",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "posicion": {
+          "name": "posicion",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "icono": {
+          "name": "icono",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "favorita": {
+          "name": "favorita",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "capturada_en": {
+          "name": "capturada_en",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "archivada_en": {
+          "name": "archivada_en",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "eliminada_en": {
+          "name": "eliminada_en",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "eliminacion_id": {
+          "name": "eliminacion_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tarea_externa_id": {
+          "name": "tarea_externa_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "creada_en": {
+          "name": "creada_en",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "actualizada_en": {
+          "name": "actualizada_en",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "notas_padre_idx": {
+          "name": "notas_padre_idx",
+          "columns": [
+            {
+              "expression": "padre_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "posicion",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "notas_eliminacion_idx": {
+          "name": "notas_eliminacion_idx",
+          "columns": [
+            {
+              "expression": "eliminacion_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "notas_inbox_idx": {
+          "name": "notas_inbox_idx",
+          "columns": [
+            {
+              "expression": "capturada_en",
+              "isExpression": false,
+              "asc": false,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"notas\".\"en_inbox\" and \"notas\".\"archivada_en\" is null and \"notas\".\"eliminada_en\" is null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "notas_texto_busqueda_trgm_idx": {
+          "name": "notas_texto_busqueda_trgm_idx",
+          "columns": [
+            {
+              "expression": "texto_busqueda",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last",
+              "opclass": "gin_trgm_ops"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "gin",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "notas_padre_fk": {
+          "name": "notas_padre_fk",
+          "tableFrom": "notas",
+          "tableTo": "notas",
+          "columnsFrom": [
+            "padre_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "notas_inbox_sin_padre_check": {
+          "name": "notas_inbox_sin_padre_check",
+          "value": "not \"notas\".\"en_inbox\" or \"notas\".\"padre_id\" is null"
+        },
+        "notas_no_es_su_madre_check": {
+          "name": "notas_no_es_su_madre_check",
+          "value": "\"notas\".\"padre_id\" is null or \"notas\".\"padre_id\" <> \"notas\".\"id\""
+        },
+        "notas_version_check": {
+          "name": "notas_version_check",
+          "value": "\"notas\".\"version\" >= 1"
+        }
+      },
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {},
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

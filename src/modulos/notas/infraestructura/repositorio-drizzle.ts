@@ -211,6 +211,23 @@ export class RepositorioDrizzleDeNotas implements RepositorioDeNotas {
     return new Map(filas.map((f) => [f.id, f.contenido]));
   }
 
+  async noEliminadas() {
+    const filas = await this.bd
+      .select()
+      .from(notas)
+      .where(isNull(notas.eliminadaEn))
+      .orderBy(porPosicion, asc(notas.capturadaEn));
+    return filas.map(aNota);
+  }
+
+  async direccionesDeImagenes() {
+    // Cada `src` de un nodo imagen, a cualquier profundidad del contenido
+    const { rows } = await this.bd.execute<{ src: string }>(sql`
+      select distinct imagen #>> '{}' as src
+      from ${notas}, jsonb_path_query(${notas.contenido}, 'strict $.**?(@.type == "image").attrs.src') as imagen`);
+    return rows.map((f) => f.src).filter((src) => typeof src === 'string');
+  }
+
   async archivadas(): Promise<ResumenDeNota[]> {
     return this.bd
       .select(columnasDeResumen)

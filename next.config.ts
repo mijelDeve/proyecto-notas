@@ -38,7 +38,11 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: '/:path*', headers: securityHeaders },
-      { source: '/api/:path*', headers: [{ key: 'Cache-Control', value: 'no-store' }] },
+      // Las imágenes definen su propia caché (ver api/adjuntos/[id]/route.ts)
+      {
+        source: '/api/:ruta((?!adjuntos/).*)',
+        headers: [{ key: 'Cache-Control', value: 'no-store' }],
+      },
     ];
   },
 };

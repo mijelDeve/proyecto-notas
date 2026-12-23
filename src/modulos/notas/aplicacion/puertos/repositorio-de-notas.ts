@@ -61,6 +61,10 @@ export interface RepositorioDeNotas {
   ): Promise<ResumenDeNota[]>;
   /** El contenido de varias notas, para armar los fragmentos de los resultados. */
   contenidos(ids: readonly string[]): Promise<Map<string, Documento>>;
+  /** Todas las notas que no están en la papelera, con su contenido, para exportarlas. */
+  noEliminadas(): Promise<Nota[]>;
+  /** Direcciones de todas las imágenes que aparecen en alguna nota, también en la papelera. */
+  direccionesDeImagenes(): Promise<string[]>;
 
   /** Notas archivadas que encabezan lo que se archivó junto, de la más reciente a la más antigua. */
   archivadas(): Promise<ResumenDeNota[]>;

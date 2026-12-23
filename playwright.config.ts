@@ -33,6 +33,8 @@ export default defineConfig({
         process.env.E2E_DATABASE_URL ?? 'postgresql://notas:notas@localhost:5502/notas_e2e',
       APP_TIMEZONE: 'America/Lima',
       TZ: 'America/Lima',
+      // Imágenes de los e2e: nunca la carpeta de desarrollo
+      ADJUNTOS_DIR: './.datos/adjuntos-e2e',
     },
   },
 });

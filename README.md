@@ -21,4 +21,4 @@ cp .env.example .env   # define POSTGRES_PASSWORD y APP_BIND (la IP de Tailscale
 docker compose up -d --build
 ```
 
-Las migraciones se aplican solas al arrancar. La app no tiene login: publícala solo en la IP de tu VPN. La base y el volumen `adjuntos` se respaldan juntos.
+Las migraciones se aplican solas al arrancar. La app no tiene login: publícala solo en la IP de tu VPN. La base y el volumen `adjuntos` se respaldan juntos: ver [docs/respaldos.md](docs/respaldos.md).

@@ -146,3 +146,39 @@ describe('búsqueda en PostgreSQL', () => {
     expect(ms).toBeLessThan(500);
   });
 });
+
+describe('imágenes y exportación en PostgreSQL', () => {
+  const conImagen = (...srcs: string[]) => ({
+    type: 'doc' as const,
+    content: [
+      { type: 'paragraph', content: [{ type: 'text', text: 'Foto' }] },
+      // Anidada en una lista: se encuentra a cualquier profundidad
+      {
+        type: 'bulletList',
+        content: srcs.map((src) => ({
+          type: 'listItem',
+          content: [{ type: 'image', attrs: { src, alt: 'x' } }],
+        })),
+      },
+    ],
+  });
+
+  it('lista las imágenes de todas las notas, también las de la papelera', async () => {
+    const a = await crear('A');
+    const b = await crear('B');
+    await baseDeDatos().execute(
+      sql`update notas set contenido = ${JSON.stringify(conImagen('/api/adjuntos/1', '/api/adjuntos/2'))}::jsonb where id = ${a}`,
+    );
+    await baseDeDatos().execute(
+      sql`update notas set contenido = ${JSON.stringify(conImagen('/api/adjuntos/2', '/api/adjuntos/3'))}::jsonb where id = ${b}`,
+    );
+    await eliminarNota(deps(), b);
+    expect((await deps().notas.direccionesDeImagenes()).sort()).toEqual([
+      '/api/adjuntos/1',
+      '/api/adjuntos/2',
+      '/api/adjuntos/3',
+    ]);
+    // Para exportar, la papelera no cuenta
+    expect((await deps().notas.noEliminadas()).map((n) => n.titulo)).toEqual(['A']);
+  });
+});

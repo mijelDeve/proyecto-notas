@@ -7,6 +7,7 @@ import {
   Heading1Icon,
   Heading2Icon,
   Heading3Icon,
+  ImageIcon,
   LinkIcon,
   ListChecksIcon,
   ListIcon,
@@ -21,6 +22,7 @@ import {
 export type AccionesDelEditor = {
   crearNotaDentro: () => void;
   pedirEnlace: () => void;
+  elegirImagen: () => void;
 };
 
 export type Comando = {
@@ -124,6 +126,17 @@ export const COMANDOS: readonly Comando[] = [
     ejecutar: (e, r, a) => {
       cadena(e, r).run();
       a.pedirEnlace();
+    },
+  },
+  {
+    id: 'imagen',
+    titulo: 'Imagen',
+    pista: 'JPG, PNG, WebP o GIF',
+    icono: ImageIcon,
+    claves: 'imagen foto figura archivo subir',
+    ejecutar: (e, r, a) => {
+      cadena(e, r).run();
+      a.elegirImagen();
     },
   },
   {

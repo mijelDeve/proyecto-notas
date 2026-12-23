@@ -356,7 +356,7 @@ Al terminar cada etapa: ejecuta las pruebas, muestra capturas en 375 y 1440 px, 
 - [x] Búsqueda
 
 **Etapa 4. Imágenes, exportación y respaldo**
-- [ ] Adjuntos y exportación a Markdown
+- [x] Adjuntos y exportación a Markdown
 - [ ] Base y adjuntos incluidos en los respaldos, con una restauración probada
 
 **Etapa 5. Integraciones**

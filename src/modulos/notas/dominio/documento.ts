@@ -60,3 +60,15 @@ export function textoPlano(documento: Nodo): string {
   if (actual !== '') cerrar();
   return lineas.join('\n').replace(/\n+$/, '');
 }
+
+/** Direcciones de las imágenes del documento, en orden de aparición y sin repetir. */
+export function imagenesDelDocumento(documento: Nodo): string[] {
+  const direcciones = new Set<string>();
+  const recorrer = (nodo: Nodo) => {
+    const src = nodo.attrs?.src;
+    if (nodo.type === 'image' && typeof src === 'string') direcciones.add(src);
+    nodo.content?.forEach(recorrer);
+  };
+  recorrer(documento);
+  return [...direcciones];
+}

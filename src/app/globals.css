@@ -242,6 +242,17 @@
       text-decoration: line-through;
     }
   }
+  & img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border-radius: 8px;
+    background: var(--superficie-hundida);
+  }
+  & img.ProseMirror-selectednode {
+    outline: 2px solid var(--acento);
+    outline-offset: 2px;
+  }
   & blockquote {
     border-left: 3px solid var(--borde-fuerte);
     padding-left: 14px;

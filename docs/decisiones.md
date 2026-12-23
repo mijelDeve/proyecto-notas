@@ -59,7 +59,7 @@ La API ya es conocida porque la construimos juntos: `POST /api/v1/tasks` con una
 - **Celular:** la navegación inferior era Inbox, Notas, Capturar y Ajustes hasta la etapa 3 (ver abajo).
 - **Árbol lateral:** se envía completo (id, madre, título, favorita), sin contenido; 5 000 notas se leen en menos de 1 s (prueba de integración). Los niveles abiertos se recuerdan en el dispositivo.
 - **Enlaces:** solo `http`, `https` y `mailto`. Pegar conserva la estructura y descarta estilos porque el esquema del editor no tiene colores ni fuentes.
-- **Pendiente de etapa 4:** las imágenes del editor (§9) y el borrado de adjuntos en la purga.
+- **Imágenes del editor y su limpieza:** resueltas en la etapa 4 (ver abajo).
 
 ## Etapa 3: ordenar y buscar
 
@@ -71,3 +71,18 @@ La API ya es conocida porque la construimos juntos: `POST /api/v1/tasks` con una
 - **Búsqueda** (`/buscar?q=…&archivo=1`): la consulta vive en la dirección. PostgreSQL filtra con `LIKE` sobre `texto_busqueda`, que está en minúsculas, sin tildes e indexado con trigramas. Trae hasta 200 candidatas, que la aplicación ordena: primero las que coinciden en el título, luego las más recientes. Se muestran 50 y se avisa si hay más. Se busca desde 2 letras. El archivo solo se incluye si se pide; la papelera nunca.
 - **Ctrl/Cmd + K** abre la búsqueda sin animación; si ya estás en ella, enfoca el campo. Flecha abajo pasa del campo a los resultados.
 - **Celular:** la navegación inferior queda Inbox, Notas, Capturar y Buscar. Ajustes, Archivo y Papelera se abren desde la pantalla Notas, que también se marca activa en esas tres pantallas.
+
+## Etapa 4: imágenes, exportación y respaldo
+
+- **Módulos nuevos:** `adjuntos` (imágenes) y `exportacion` (zip en Markdown), como en NOTAS.md §5. Se comunican con `notas` solo a través de la composición.
+- **Tipo real:** se reconoce por los primeros bytes del archivo (JPG, PNG, WebP o GIF), nunca por la extensión ni por lo que declara el navegador. SVG no se acepta. Máximo 10 MB; el servidor deja de leer apenas se pasa.
+- **Nombre en disco:** `<uuid>.<ext>` generado por la aplicación. El nombre original solo se guarda para mostrarlo. El almacén rechaza cualquier otro nombre, así que no se puede salir de la carpeta.
+- **Sin login:** las imágenes se sirven sin sesión, igual que el resto de la app (decisión del proyecto: solo 127.0.0.1 o la VPN). Se sirven con `nosniff`, `Content-Security-Policy: sandbox` y caché inmutable.
+- **Subidas desde otros sitios:** la subida exige la cabecera `x-notas-subida`. Un formulario o un `fetch` de otro sitio no puede enviarla, porque la app no da permiso CORS.
+- **Al pegar HTML** solo se aceptan las imágenes de esta app. Las de otros sitios o en `data:` se descartan: las imágenes viven en el volumen propio.
+- **Cuándo se borra una imagen:** no se borra con su nota, porque puede estar copiada en otra. La limpieza (al arrancar y cada 6 horas) borra las imágenes que ninguna nota usa (tampoco en la papelera) desde hace 7 días, y los archivos sin fila de una subida fallida tras 1 hora. Quitar una imagen del texto no la borra enseguida: Deshacer la recupera.
+- **Clave foránea escrita a mano:** `adjuntos.nota_id → notas.id` está en la migración 0002 y no en el esquema de Drizzle, porque un esquema no importa la tabla de otro módulo. Al borrar la nota queda en `null`.
+- **JSON simple al guardar:** el editor convierte el documento en JSON simple antes de enviarlo. ProseMirror guarda los atributos de la imagen en objetos que una Server Action no transmite, y la imagen perdía su dirección.
+- **Exportación:** un zip con una carpeta raíz `notas-AAAA-MM-DD/` y dentro `Notas/` (el árbol), `Inbox/`, `Archivo/` e `imagenes/`. Una nota es `Nombre.md`; si contiene otras, van en la carpeta `Nombre/` junto a ella. Los nombres quitan caracteres no válidos en Windows, macOS y Linux, evitan los reservados de Windows y resuelven los repetidos con « (2)», sin distinguir mayúsculas. La papelera no se exporta. El zip se arma mientras se descarga, un archivo a la vez.
+- **Respaldo:** `scripts/respaldo/` respalda y restaura la base y el volumen juntos, y `probar-restauracion.sh` lo prueba de punta a punta. Sumarlo a Databasus y Backrest queda pendiente hasta que estén instalados en el servidor (ver docs/respaldos.md).
+- **Dockerfile:** la carpeta `/datos/adjuntos` se crea con dueño `notas`. Sin esto, el volumen nuevo sería de root y las subidas fallarían en el servidor.

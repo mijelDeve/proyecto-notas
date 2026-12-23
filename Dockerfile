@@ -28,6 +28,8 @@ ENV NODE_ENV=production \
     PORT=3000 \
     MIGRATIONS_DIR=/app/drizzle
 RUN addgroup -S -g 1001 notas && adduser -S -u 1001 -G notas notas
+# Carpeta del volumen de imágenes: un volumen nuevo copia este dueño; sin esto sería de root
+RUN mkdir -p /datos/adjuntos && chown notas:notas /datos/adjuntos
 
 COPY --from=builder --chown=notas:notas /app/.next/standalone ./
 COPY --from=builder --chown=notas:notas /app/.next/static ./.next/static

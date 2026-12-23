@@ -167,3 +167,20 @@ describe('archivar y restaurar con descendientes', () => {
     ]);
   });
 });
+
+describe('imágenes del documento', () => {
+  it('encuentra las imágenes a cualquier profundidad, sin repetir', async () => {
+    const { imagenesDelDocumento } = await import('./documento');
+    expect(
+      imagenesDelDocumento({
+        type: 'doc',
+        content: [
+          { type: 'image', attrs: { src: '/api/adjuntos/a' } },
+          { type: 'blockquote', content: [{ type: 'image', attrs: { src: '/api/adjuntos/b' } }] },
+          { type: 'image', attrs: { src: '/api/adjuntos/a' } },
+          { type: 'image', attrs: {} },
+        ],
+      }),
+    ).toEqual(['/api/adjuntos/a', '/api/adjuntos/b']);
+  });
+});

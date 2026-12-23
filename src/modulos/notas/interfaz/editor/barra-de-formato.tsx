@@ -7,6 +7,7 @@ import {
   CheckIcon,
   CodeIcon,
   Heading2Icon,
+  ImageIcon,
   ItalicIcon,
   LinkIcon,
   ListChecksIcon,
@@ -37,10 +38,12 @@ export function BarraDeFormato({
   editor,
   visible,
   alPedirEnlace,
+  alElegirImagen,
 }: {
   editor: Editor;
   visible: boolean;
   alPedirEnlace: () => void;
+  alElegirImagen: () => void;
 }) {
   const { inset } = useEspacioDelTeclado(visible);
   const acciones: Accion[] = [
@@ -96,6 +99,11 @@ export function BarraDeFormato({
       icono: LinkIcon,
       activa: (e) => e.isActive('link'),
       ejecutar: () => alPedirEnlace(),
+    },
+    {
+      nombre: 'Imagen',
+      icono: ImageIcon,
+      ejecutar: () => alElegirImagen(),
     },
     {
       nombre: 'Deshacer',

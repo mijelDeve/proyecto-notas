@@ -46,3 +46,11 @@ export const listarArchivo = (deps: DependenciasDeNotas): Promise<ResumenDeNota[
 
 export const listarPapelera = (deps: DependenciasDeNotas): Promise<GrupoEnPapelera[]> =>
   deps.notas.papelera();
+
+/** Notas fuera de la papelera, con contenido: lo que se exporta. */
+export const notasParaExportar = (deps: DependenciasDeNotas): Promise<Nota[]> =>
+  deps.notas.noEliminadas();
+
+/** Imágenes que alguna nota usa, también en la papelera: la limpieza no debe tocarlas. */
+export const imagenesEnUso = (deps: DependenciasDeNotas): Promise<string[]> =>
+  deps.notas.direccionesDeImagenes();

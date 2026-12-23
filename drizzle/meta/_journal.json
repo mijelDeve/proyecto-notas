@@ -15,6 +15,13 @@
       "when": 1798039732636,
       "tag": "0001_primera_linea",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798044759532,
+      "tag": "0002_adjuntos",
+      "breakpoints": true
     }
   ]
 }

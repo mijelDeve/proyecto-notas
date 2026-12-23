@@ -1,4 +1,5 @@
 import { RelojFijo } from '@/compartido/dominio/pruebas';
+import { imagenesDelDocumento } from '../dominio/documento';
 import { situacion, type Nota } from '../dominio/nota';
 import type { DependenciasDeNotas } from './dependencias';
 import type {
@@ -129,6 +130,14 @@ export class NotasEnMemoria implements RepositorioDeNotas {
         return n ? [[id, n.contenido] as const] : [];
       }),
     );
+  }
+
+  async noEliminadas() {
+    return this.todas().filter((n) => !n.eliminadaEn);
+  }
+
+  async direccionesDeImagenes() {
+    return [...new Set(this.todas().flatMap((n) => imagenesDelDocumento(n.contenido)))];
   }
 
   async archivadas() {

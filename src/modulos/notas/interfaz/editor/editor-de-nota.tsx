@@ -21,6 +21,7 @@ import { crearNotaAccion, guardarContenidoAccion } from '../acciones';
 import { BarraDeFormato } from './barra-de-formato';
 import { DialogoDeEnlace } from './dialogo-de-enlace';
 import { extensionesDelEditor } from './extensiones';
+import { TIPOS_ACEPTADOS, extensionesDeImagen, insertarImagenes } from './imagenes';
 import { GuardadoAutomatico, type Cambio, type Fase } from './guardado-automatico';
 import { crearMenuDeComandos } from './menu-de-comandos';
 
@@ -55,6 +56,14 @@ function ajustarAlto(campo: HTMLTextAreaElement | null) {
  * Título y texto de una nota con guardado automático. Lo que no se confirmó queda copiado en el
  * dispositivo; si la nota cambió en otro dispositivo no se sobrescribe y se pregunta qué hacer.
  */
+/**
+ * El documento como JSON simple. ProseMirror guarda los atributos de algunos nodos (la imagen)
+ * en objetos que React no envía a una Server Action: llegarían vacíos y la imagen perdería su
+ * dirección.
+ */
+const documentoDelEditor = (e: { getJSON: () => unknown }): Documento =>
+  JSON.parse(JSON.stringify(e.getJSON())) as Documento;
+
 export function EditorDeNota({
   nota,
   editable,
@@ -80,11 +89,15 @@ export function EditorDeNota({
   const [pidiendoEnlace, setPidiendoEnlace] = useState(false);
   const [escribiendo, setEscribiendo] = useState(false);
   const campoDeTitulo = useRef<HTMLTextAreaElement>(null);
+  const selectorDeImagen = useRef<HTMLInputElement>(null);
+  const [extensiones] = useState(() =>
+    extensionesDelEditor([menu.extension, ...extensionesDeImagen(nota.id)]),
+  );
 
   const editor = useEditor({
     immediatelyRender: false,
     editable,
-    extensions: extensionesDelEditor([menu.extension]),
+    extensions: extensiones,
     content: paraTiptap(nota.contenido),
     editorProps: {
       attributes: {
@@ -99,7 +112,7 @@ export function EditorDeNota({
     onUpdate: ({ editor: e }) =>
       guardado.cambiar({
         titulo: campoDeTitulo.current?.value ?? nota.titulo,
-        contenido: e.getJSON() as Documento,
+        contenido: documentoDelEditor(e),
       }),
     onFocus: () => setEscribiendo(true),
     onBlur: () => setEscribiendo(false),
@@ -107,7 +120,7 @@ export function EditorDeNota({
 
   const actual = (): Cambio => ({
     titulo: campoDeTitulo.current?.value ?? nota.titulo,
-    contenido: (editor?.getJSON() as Documento | undefined) ?? nota.contenido,
+    contenido: editor ? documentoDelEditor(editor) : nota.contenido,
   });
 
   const mostrar = (cambio: Cambio) => {
@@ -126,6 +139,7 @@ export function EditorDeNota({
         else toast.error('Esta nota no puede contener otras: sácala primero del inbox.');
       },
       pedirEnlace: () => setPidiendoEnlace(true),
+      elegirImagen: () => selectorDeImagen.current?.click(),
     });
   }, [menu, alCrearNotaDentro]);
 
@@ -269,6 +283,22 @@ export function EditorDeNota({
           editor={editor}
           visible={escribiendo}
           alPedirEnlace={() => setPidiendoEnlace(true)}
+          alElegirImagen={() => selectorDeImagen.current?.click()}
+        />
+      )}
+      {editable && (
+        <input
+          ref={selectorDeImagen}
+          type="file"
+          accept={TIPOS_ACEPTADOS}
+          multiple
+          hidden
+          aria-label="Elegir imágenes"
+          onChange={(e) => {
+            const archivos = [...(e.currentTarget.files ?? [])];
+            e.currentTarget.value = '';
+            if (editor && archivos.length > 0) void insertarImagenes(editor, nota.id, archivos);
+          }}
         />
       )}
       <DialogoDeEnlace editor={editor} abierto={pidiendoEnlace} alCambiar={setPidiendoEnlace} />

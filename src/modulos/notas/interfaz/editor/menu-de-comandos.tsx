@@ -29,6 +29,7 @@ export function crearMenuDeComandos() {
   let acciones: AccionesDelEditor = {
     crearNotaDentro: () => undefined,
     pedirEnlace: () => undefined,
+    elegirImagen: () => undefined,
   };
   const fijarAcciones = (nuevas: AccionesDelEditor) => {
     acciones = nuevas;
