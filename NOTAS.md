@@ -339,12 +339,12 @@ Al terminar cada etapa: ejecuta las pruebas, muestra capturas en 375 y 1440 px, 
 
 **Etapa 0. Base**
 - [x] Estructura, ESLint, base de datos, Docker y pruebas
-- [ ] Skills instaladas y `docs/diseno.md` aprobado
+- [x] Skills instaladas y `docs/diseno.md` aprobado
 - [ ] Acceso privado y HTTPS funcionando desde mi celular
 
 **Etapa 1. Inbox**
-- [ ] Captura, lista, borrador y archivar o eliminar
-- [ ] PWA instalable y captura sin conexión
+- [x] Captura, lista, borrador y archivar o eliminar
+- [x] PWA instalable y captura sin conexión (sin HTTPS: solo la cola sin conexión, ver docs/decisiones.md)
 - [ ] *Pausa: usarlo unos días desde el celular*
 
 **Etapa 2. Notas**

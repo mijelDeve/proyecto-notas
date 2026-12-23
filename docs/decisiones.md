@@ -29,3 +29,18 @@ Cambios respecto de `NOTAS.md` y decisiones tomadas donde la especificación dej
 ## Conexión con Mis Tareas (§12)
 
 La API ya es conocida porque la construimos juntos: `POST /api/v1/tasks` con una clave Bearer de `API_KEYS`, idempotente por `externalId`. Se usará `externalId = nota-<id>` y el origen `notas`. Se implementa en la etapa 5.
+
+## Etapa 1: inbox
+
+- **Dónde vive la captura.** La captura crea una Nota, así que su caso de uso y su persistencia están en el módulo `notas`. El módulo `inbox` tiene la interfaz: el campo, la lista, la cola sin conexión y las Server Actions. Así no hace falta un puerto entre dos módulos que comparten la misma entidad.
+- **`posicion` vacía en el inbox.** Una nota del inbox no tiene lugar entre hermanas; recibe su `posicion` al moverla al árbol (etapa 2).
+- **Hora de captura del futuro.** Si el reloj del dispositivo está adelantado, se guarda la hora del servidor.
+- **Límite de una captura:** 20 000 caracteres (también para la API de captura).
+- **El id lo genera el dispositivo** (UUID v7, con `crypto.getRandomValues`). `crypto.randomUUID` solo existe con HTTPS.
+- **Cola sin conexión.** IndexedDB guarda cada captura antes de enviarla y la borra cuando el servidor la confirma. Se reintenta al abrir la app, al volver a ella y al recuperar la conexión. Si el servidor rechaza una captura (algo que el campo ya evita), no se pierde: aparece con «Volver a editar», que devuelve el texto al campo.
+- **El botón de guardar no se activa hasta que la página carga.** Antes, enviar el formulario recargaría la página y perdería el texto. Lo escrito antes de cargar tiene prioridad sobre el borrador guardado.
+- **El botón de guardar no le quita el foco al campo.** El teclado del celular sigue abierto para la siguiente idea, y la barra no se mueve a mitad del toque.
+- **PWA.** Hay manifiesto, iconos y un acceso directo «Capturar» (`/inbox?capturar=1`). Sin HTTPS no se instala ni hay service worker (ver «Sin login ni HTTPS»).
+- **Navegación de esta etapa.** Inbox, Capturar y Ajustes. Notas y Buscar se suman cuando existan (etapas 2 y 3); no se muestran destinos vacíos.
+- **Tema por dispositivo.** Ajustes guarda «Como el sistema», «Claro» u «Oscuro» en el navegador, y se aplica antes de pintar para que no parpadee.
+- **Atajo global de captura:** `Ctrl/Cmd + Shift + Espacio`. En el inbox enfoca su campo; en otras pantallas abre un panel.

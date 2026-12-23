@@ -1,2 +1,160 @@
 @import 'tailwindcss';
-/* Los tokens de diseño se definen tras aprobar docs/diseno.md */
+@import 'tw-animate-css';
+
+/* Tokens de docs/diseno.md (aprobado el 2026-12-23). Tema: el del sistema, o el elegido en Ajustes. */
+@custom-variant dark (&:where([data-tema='oscuro'], [data-tema='oscuro'] *));
+
+:root {
+  color-scheme: light;
+  --lienzo: #faf9f6;
+  --superficie: #ffffff;
+  --superficie-hundida: #f1efea;
+  --borde: #e6e3dc;
+  --borde-fuerte: #8c887f;
+  --texto: #1d1c1a;
+  --texto-secundario: #4d4a45;
+  --texto-tenue: #6b675f;
+  --acento: #2f6b4f;
+  --acento-texto: #ffffff;
+  --acento-suave: #e6f0ea;
+  --peligro: #b42318;
+  --aviso: #8a5a00;
+  --velo: rgb(29 28 26 / 0.35);
+  --sombra-flotante: 0 10px 30px rgb(29 28 26 / 0.1), 0 1px 2px rgb(29 28 26 / 0.08);
+
+  --ease-salida: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-panel: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+:root[data-tema='oscuro'] {
+  color-scheme: dark;
+  --lienzo: #141413;
+  --superficie: #1b1b19;
+  --superficie-hundida: #242421;
+  --borde: #2f2e2b;
+  --borde-fuerte: #75716a;
+  --texto: #eceae5;
+  --texto-secundario: #b9b5ad;
+  --texto-tenue: #8f8b83;
+  --acento: #7cc4a0;
+  --acento-texto: #0e1f16;
+  --acento-suave: #1c2e24;
+  --peligro: #f38a80;
+  --aviso: #e7b54a;
+  --velo: rgb(0 0 0 / 0.6);
+  --sombra-flotante: 0 10px 30px rgb(0 0 0 / 0.5);
+}
+
+/* Sin elección en Ajustes, sigue al sistema */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema='claro']) {
+    color-scheme: dark;
+    --lienzo: #141413;
+    --superficie: #1b1b19;
+    --superficie-hundida: #242421;
+    --borde: #2f2e2b;
+    --borde-fuerte: #75716a;
+    --texto: #eceae5;
+    --texto-secundario: #b9b5ad;
+    --texto-tenue: #8f8b83;
+    --acento: #7cc4a0;
+    --acento-texto: #0e1f16;
+    --acento-suave: #1c2e24;
+    --peligro: #f38a80;
+    --aviso: #e7b54a;
+    --velo: rgb(0 0 0 / 0.6);
+    --sombra-flotante: 0 10px 30px rgb(0 0 0 / 0.5);
+  }
+}
+
+@theme inline {
+  --font-sans: var(--fuente-figtree), system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --color-lienzo: var(--lienzo);
+  --color-superficie: var(--superficie);
+  --color-hundida: var(--superficie-hundida);
+  --color-borde: var(--borde);
+  --color-borde-fuerte: var(--borde-fuerte);
+  --color-texto: var(--texto);
+  --color-secundario: var(--texto-secundario);
+  --color-tenue: var(--texto-tenue);
+  --color-acento: var(--acento);
+  --color-acento-texto: var(--acento-texto);
+  --color-acento-suave: var(--acento-suave);
+  --color-peligro: var(--peligro);
+  --color-aviso: var(--aviso);
+  --color-velo: var(--velo);
+  --shadow-flotante: var(--sombra-flotante);
+  --radius-control: 8px;
+  --radius-panel: 12px;
+  --radius-hoja: 18px;
+  --ease-salida: var(--ease-salida);
+  --ease-panel: var(--ease-panel);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background: var(--lienzo);
+    color: var(--texto);
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 450;
+    overflow-x: hidden;
+  }
+
+  @media (min-width: 1024px) {
+    body {
+      font-size: 15px;
+      line-height: 22px;
+    }
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--acento);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--acento-suave);
+  }
+
+  /* Campos: 16 px o más para que iOS no haga zoom */
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+/* Respuesta al pulsar: confirma que la interfaz escuchó. No se anima nada al escribir ni con atajos. */
+@utility pulsable {
+  transition: transform 140ms var(--ease-salida);
+  &:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+}
+
+@utility cifras {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Mientras se escribe una captura en el celular, la navegación inferior se aparta */
+@media (max-width: 1023px) {
+  body:has([data-enfocado='true']) .nav-inferior {
+    display: none;
+  }
+}

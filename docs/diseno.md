@@ -1,6 +1,6 @@
 # Diseño
 
-> **Estado: propuesta, pendiente de aprobación.**
+> **Estado: aprobado el 2026-12-23.**
 > Muestra visual: `docs/muestra/index.html` (ábrela en el navegador; usa el tema del sistema y tiene un botón para cambiarlo).
 
 ## Dirección
