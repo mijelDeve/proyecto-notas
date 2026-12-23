@@ -1,0 +1,48 @@
+name: notas
+
+# Desarrollo: `pnpm db:up` levanta solo la base de datos.
+# Servidor: `docker compose up -d --build` levanta la base de datos y la aplicación.
+# Las variables se leen del archivo .env de esta carpeta (ver .env.example).
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: notas
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-notas}
+      POSTGRES_DB: notas
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Crea las bases de pruebas la primera vez que arranca el contenedor
+      - ./docker/init-test-db.sql:/docker-entrypoint-initdb.d/init-test-db.sql:ro
+    # Sin puertos publicados (NOTAS.md §12). En desarrollo, docker-compose.dev.yml lo abre en 127.0.0.1.
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U notas -d notas']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  app:
+    build: .
+    image: notas:latest
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://notas:${POSTGRES_PASSWORD:-notas}@db:5432/notas
+      APP_TIMEZONE: ${APP_TIMEZONE:-America/Lima}
+      TZ: ${APP_TIMEZONE:-America/Lima}
+      ADJUNTOS_DIR: /datos/adjuntos
+    volumes:
+      # Imágenes de las notas. Se respalda junto con la base: una sin la otra no sirve.
+      - adjuntos:/datos/adjuntos
+    # Sin login: por defecto solo se publica en 127.0.0.1.
+    # Pon APP_BIND con la IP de Tailscale del servidor para abrirla desde tus equipos.
+    ports:
+      - '${APP_BIND:-127.0.0.1}:${APP_PORT:-3600}:3000'
+
+volumes:
+  pgdata:
+  adjuntos:

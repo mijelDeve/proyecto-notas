@@ -1,0 +1,800 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Muestra de diseño · Notas</title>
+    <link rel="stylesheet" href="font.css" />
+    <style>
+      :root {
+        color-scheme: light;
+        --lienzo: #faf9f6;
+        --superficie: #ffffff;
+        --superficie-hundida: #f1efea;
+        --borde: #e6e3dc;
+        --borde-fuerte: #8c887f;
+        --texto: #1d1c1a;
+        --texto-secundario: #4d4a45;
+        --texto-tenue: #6b675f;
+        --acento: #2f6b4f;
+        --acento-texto: #ffffff;
+        --acento-suave: #e6f0ea;
+        --peligro: #b42318;
+        --aviso: #8a5a00;
+        --sombra-flotante: 0 10px 30px rgb(29 28 26 / 0.1), 0 1px 2px rgb(29 28 26 / 0.08);
+        --radio-control: 8px;
+        --radio-panel: 12px;
+        --radio-hoja: 18px;
+        --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      }
+      :root[data-tema='oscuro'] {
+        color-scheme: dark;
+        --lienzo: #141413;
+        --superficie: #1b1b19;
+        --superficie-hundida: #242421;
+        --borde: #2f2e2b;
+        --borde-fuerte: #75716a;
+        --texto: #eceae5;
+        --texto-secundario: #b9b5ad;
+        --texto-tenue: #8f8b83;
+        --acento: #7cc4a0;
+        --acento-texto: #0e1f16;
+        --acento-suave: #1c2e24;
+        --peligro: #f38a80;
+        --aviso: #e7b54a;
+        --sombra-flotante: 0 10px 30px rgb(0 0 0 / 0.5);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+      }
+      body {
+        min-height: 100dvh;
+        background: var(--lienzo);
+        color: var(--texto);
+        font-family: 'Figtree', system-ui, sans-serif;
+        font-size: 16px;
+        line-height: 1.5;
+        font-weight: 450;
+        -webkit-font-smoothing: antialiased;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+      }
+      :focus-visible {
+        outline: 2px solid var(--acento);
+        outline-offset: 2px;
+      }
+      .num {
+        font-variant-numeric: tabular-nums;
+      }
+      .meta {
+        font-size: 13px;
+        line-height: 18px;
+        color: var(--texto-secundario);
+      }
+      .boton {
+        min-height: 44px;
+        padding: 0 16px;
+        border-radius: var(--radio-control);
+        border: 1px solid var(--borde-fuerte);
+        background: var(--superficie);
+        font-weight: 560;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: transform 160ms var(--ease-out);
+      }
+      .boton:active {
+        transform: scale(0.97);
+      }
+      .boton.principal {
+        background: var(--acento);
+        color: var(--acento-texto);
+        border-color: var(--acento);
+      }
+      .boton.peligro {
+        color: var(--peligro);
+      }
+      .tecla {
+        font-size: 12px;
+        font-weight: 560;
+        color: var(--texto-tenue);
+        border: 1px solid var(--borde);
+        border-radius: 4px;
+        padding: 0 5px;
+      }
+      .icono {
+        width: 20px;
+        height: 20px;
+        flex: none;
+      }
+
+      /* Estructura */
+      .app {
+        display: grid;
+        grid-template-columns: 1fr;
+        min-height: 100dvh;
+      }
+      .lateral {
+        display: none;
+      }
+      .zona {
+        min-width: 0;
+        padding: 16px 20px calc(160px + env(safe-area-inset-bottom));
+      }
+      .cabecera {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        min-height: 44px;
+      }
+      .cabecera h1 {
+        font-size: 22px;
+        line-height: 28px;
+        font-weight: 650;
+        margin: 0;
+      }
+      .tema {
+        min-height: 44px;
+        min-width: 44px;
+        border: 0;
+        background: none;
+        cursor: pointer;
+        color: var(--texto-secundario);
+      }
+      .cambiar {
+        display: flex;
+        gap: 4px;
+        margin: 4px 0 16px;
+        overflow-x: auto;
+      }
+      .cambiar button {
+        min-height: 44px;
+        padding: 0 14px;
+        border: 0;
+        border-radius: var(--radio-control);
+        background: none;
+        color: var(--texto-secundario);
+        font-weight: 560;
+        cursor: pointer;
+      }
+      .cambiar button[aria-pressed='true'] {
+        background: var(--superficie-hundida);
+        color: var(--texto);
+      }
+      .vista[hidden] {
+        display: none;
+      }
+
+      /* Inbox */
+      .lista {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .lista li {
+        display: block;
+        padding: 12px 0;
+        border-bottom: 1px solid var(--borde);
+      }
+      .lista li:first-child {
+        border-top: 1px solid var(--borde);
+      }
+      .lista .texto {
+        font-size: 17px;
+        line-height: 26px;
+        overflow-wrap: anywhere;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      .lista .pie {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        margin-top: 4px;
+      }
+      .pendiente {
+        color: var(--aviso);
+        display: inline-flex;
+        gap: 4px;
+        align-items: center;
+        font-weight: 560;
+      }
+      .resumen {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin: 8px 0 12px;
+      }
+      .captura {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: calc(64px + env(safe-area-inset-bottom));
+        padding: 8px 12px;
+        background: var(--lienzo);
+        border-top: 1px solid var(--borde);
+      }
+      .captura form {
+        display: flex;
+        gap: 8px;
+        align-items: flex-end;
+      }
+      .captura textarea {
+        flex: 1;
+        min-height: 48px;
+        max-height: 30dvh;
+        resize: none;
+        padding: 12px 14px;
+        font: inherit;
+        font-size: 17px;
+        line-height: 24px;
+        color: var(--texto);
+        background: var(--superficie);
+        border: 1px solid var(--borde-fuerte);
+        border-radius: var(--radio-panel);
+      }
+      .captura textarea::placeholder {
+        color: var(--texto-tenue);
+      }
+      .navegacion {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: calc(64px + env(safe-area-inset-bottom));
+        padding-bottom: env(safe-area-inset-bottom);
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        background: var(--superficie);
+        border-top: 1px solid var(--borde);
+      }
+      .navegacion a {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        color: var(--texto-secundario);
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 560;
+      }
+      .navegacion a[aria-current='page'] {
+        color: var(--acento);
+      }
+
+      /* Nota */
+      .ruta {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      .ruta a {
+        color: var(--texto-secundario);
+        text-decoration: none;
+      }
+      .estado {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        color: var(--texto-tenue);
+      }
+      .nota {
+        max-width: 68ch;
+        margin: 12px auto 0;
+      }
+      .nota h2.titulo {
+        font-size: 26px;
+        line-height: 34px;
+        font-weight: 650;
+        margin: 8px 0 16px;
+        letter-spacing: -0.01em;
+      }
+      .nota p,
+      .nota li {
+        font-size: 17px;
+        line-height: 28px;
+      }
+      .nota h3 {
+        font-size: 20px;
+        line-height: 28px;
+        font-weight: 620;
+        margin: 28px 0 8px;
+      }
+      .nota blockquote {
+        margin: 16px 0;
+        padding: 8px 16px;
+        border-left: 3px solid var(--borde-fuerte);
+        color: var(--texto-secundario);
+      }
+      .nota code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 0.9em;
+        background: var(--superficie-hundida);
+        padding: 1px 5px;
+        border-radius: 4px;
+      }
+      .nota a {
+        color: var(--acento);
+        text-underline-offset: 3px;
+      }
+      .casilla {
+        list-style: none;
+        padding-left: 0;
+      }
+      .casilla li {
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+      }
+      .casilla input {
+        width: 20px;
+        height: 20px;
+        margin-top: 4px;
+        accent-color: var(--acento);
+      }
+      .contiene {
+        margin-top: 40px;
+        border-top: 1px solid var(--borde);
+        padding-top: 16px;
+      }
+      .contiene h4 {
+        font-size: 13px;
+        font-weight: 560;
+        color: var(--texto-secundario);
+        margin: 0 0 8px;
+      }
+      .contiene a {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 44px;
+        color: var(--texto);
+        text-decoration: none;
+        border-bottom: 1px solid var(--borde);
+      }
+      .menu-barra {
+        max-width: 68ch;
+        margin: 24px auto 0;
+        background: var(--superficie);
+        border-radius: var(--radio-panel);
+        box-shadow: var(--sombra-flotante);
+        padding: 6px;
+        border: 1px solid var(--borde);
+      }
+      .menu-barra div {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        min-height: 40px;
+        padding: 0 10px;
+        border-radius: var(--radio-control);
+      }
+      .menu-barra div.activo {
+        background: var(--acento-suave);
+      }
+      .menu-barra small {
+        margin-left: auto;
+        color: var(--texto-tenue);
+      }
+
+      /* Ordenar */
+      .ordenar {
+        max-width: 68ch;
+        margin: 0 auto;
+      }
+      .ordenar .papel {
+        padding: 24px 0;
+        border-top: 1px solid var(--borde);
+        border-bottom: 1px solid var(--borde);
+        font-size: 19px;
+        line-height: 30px;
+      }
+      .acciones {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+        margin-top: 20px;
+      }
+      .acciones .boton {
+        justify-content: space-between;
+      }
+      .acciones .principal {
+        grid-column: 1 / -1;
+      }
+
+      @media (min-width: 1024px) {
+        .app {
+          grid-template-columns: 272px 1fr;
+        }
+        .lateral {
+          display: flex;
+          flex-direction: column;
+          gap: 2px;
+          padding: 16px 12px;
+          border-right: 1px solid var(--borde);
+          position: sticky;
+          top: 0;
+          height: 100dvh;
+          font-size: 15px;
+        }
+        .lateral .grupo {
+          font-size: 13px;
+          color: var(--texto-secundario);
+          font-weight: 560;
+          padding: 16px 10px 6px;
+        }
+        .lateral a {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          min-height: 32px;
+          padding: 0 10px;
+          border-radius: var(--radio-control);
+          color: var(--texto);
+          text-decoration: none;
+        }
+        .lateral a[aria-current='page'] {
+          background: var(--acento-suave);
+        }
+        .lateral a .num {
+          margin-left: auto;
+          color: var(--texto-secundario);
+          font-size: 13px;
+        }
+        .lateral .n2 {
+          padding-left: 30px;
+        }
+        .lateral .n3 {
+          padding-left: 50px;
+        }
+        .lateral .abajo {
+          margin-top: auto;
+          border-top: 1px solid var(--borde);
+          padding-top: 8px;
+        }
+        .zona {
+          padding: 24px 48px 48px;
+        }
+        .navegacion {
+          display: none;
+        }
+        .captura {
+          position: static;
+          padding: 0;
+          border: 0;
+          margin-bottom: 16px;
+          background: none;
+        }
+        .captura .boton {
+          min-height: 50px;
+        }
+        #v-inbox {
+          max-width: 68ch;
+        }
+        .lista li {
+          padding: 12px 4px;
+        }
+        .acciones {
+          grid-template-columns: repeat(5, auto);
+          justify-content: start;
+        }
+        .acciones .principal {
+          grid-column: auto;
+        }
+        .nota h2.titulo {
+          font-size: 30px;
+          line-height: 38px;
+        }
+        .boton {
+          min-height: 36px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .boton {
+          transition: none;
+        }
+        .boton:active {
+          transform: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <symbol
+        id="i-inbox"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M22 12h-6l-2 3h-4l-2-3H2" />
+        <path
+          d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"
+        />
+      </symbol>
+      <symbol
+        id="i-notas"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+        <path d="M14 2v6h6M8 13h8M8 17h5" />
+      </symbol>
+      <symbol
+        id="i-mas"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+      >
+        <path d="M12 5v14M5 12h14" />
+      </symbol>
+      <symbol
+        id="i-buscar"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+      >
+        <circle cx="11" cy="11" r="7" />
+        <path d="m20 20-3.5-3.5" />
+      </symbol>
+      <symbol
+        id="i-check"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M20 6 9 17l-5-5" />
+      </symbol>
+      <symbol
+        id="i-nube"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path
+          d="M2 2l20 20M5.8 8.4A5 5 0 0 0 7 18h10.5M21 15.5A4 4 0 0 0 17.5 10h-1.3A7 7 0 0 0 10 5.1"
+        />
+      </symbol>
+      <symbol id="i-tema" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <circle cx="12" cy="12" r="8" />
+        <path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor" />
+      </symbol>
+    </svg>
+
+    <div class="app">
+      <nav class="lateral" aria-label="Principal">
+        <a href="#" aria-current="page"
+          ><svg class="icono"><use href="#i-inbox" /></svg>Inbox <span class="num">12</span></a
+        >
+        <a href="#"
+          ><svg class="icono"><use href="#i-buscar" /></svg>Buscar
+          <span class="tecla">Ctrl K</span></a
+        >
+        <div class="grupo">Favoritas</div>
+        <a href="#">Ideas de regalos</a>
+        <div class="grupo">Notas</div>
+        <a href="#">Personal</a>
+        <a href="#">Trabajo</a>
+        <a href="#" class="n2">Clientes</a>
+        <a href="#" class="n3">Acme</a>
+        <a href="#" class="n3">Estudio Ríos</a>
+        <a href="#" class="n2">Reuniones semanales</a>
+        <a href="#">Lecturas</a>
+        <div class="abajo">
+          <a href="#">Archivo</a>
+          <a href="#">Papelera</a>
+          <a href="#">Ajustes</a>
+        </div>
+      </nav>
+
+      <main class="zona">
+        <div class="cabecera">
+          <h1 id="titulo-vista">Inbox</h1>
+          <button class="tema" type="button" id="tema" aria-label="Cambiar tema">
+            <svg class="icono"><use href="#i-tema" /></svg>
+          </button>
+        </div>
+        <p class="meta">Muestra de diseño con textos de ejemplo. No es la aplicación.</p>
+        <div class="cambiar" role="group" aria-label="Pantalla de la muestra">
+          <button type="button" aria-pressed="true" data-vista="inbox">Inbox</button>
+          <button type="button" aria-pressed="false" data-vista="nota">Nota</button>
+          <button type="button" aria-pressed="false" data-vista="ordenar">Ordenar</button>
+        </div>
+
+        <section class="vista" id="v-inbox">
+          <div class="captura">
+            <form onsubmit="return false;">
+              <label
+                for="captura"
+                style="
+                  position: absolute;
+                  width: 1px;
+                  height: 1px;
+                  overflow: hidden;
+                  clip: rect(0 0 0 0);
+                "
+                >Capturar una idea</label
+              >
+              <textarea id="captura" rows="1" placeholder="¿Qué tienes en mente?"></textarea>
+              <button class="boton principal" type="submit" aria-label="Guardar en el inbox">
+                <svg class="icono"><use href="#i-check" /></svg>
+              </button>
+            </form>
+          </div>
+          <div class="resumen">
+            <span class="meta num">12 por ordenar</span>
+            <button class="boton principal" type="button">Ordenar</button>
+          </div>
+          <ul class="lista">
+            <li>
+              <div class="texto">Llamar al dentista para mover la cita del jueves</div>
+              <div class="pie">
+                <span class="pendiente meta"
+                  ><svg class="icono" style="width: 16px; height: 16px"><use href="#i-nube" /></svg
+                  >Por enviar</span
+                ><span class="meta num">hace 2 min</span>
+              </div>
+            </li>
+            <li>
+              <div class="texto">
+                Idea para Acme: en la pantalla de pedidos, mostrar primero los que vencen hoy y
+                dejar el resto plegado por cliente
+              </div>
+              <div class="pie"><span class="meta num">hace 1 h</span></div>
+            </li>
+            <li>
+              <div class="texto">Libro que recomendó Carla: «El infinito en un junco»</div>
+              <div class="pie"><span class="meta num">ayer</span></div>
+            </li>
+            <li>
+              <div class="texto">
+                Revisar por qué el respaldo de Immich no corrió desde el 17. Probablemente la tarea
+                programada quedó desactivada después de la actualización; mirar la configuración en
+                Administración y los registros del contenedor antes de tocar nada.
+              </div>
+              <div class="pie"><span class="meta num">lun 21 dic</span></div>
+            </li>
+          </ul>
+        </section>
+
+        <section class="vista" id="v-nota" hidden>
+          <div class="ruta meta">
+            <a href="#">Trabajo</a>›<a href="#">Clientes</a>›<span>Acme</span
+            ><span style="margin-left: auto" class="estado"
+              ><svg class="icono" style="width: 16px; height: 16px"><use href="#i-check" /></svg
+              >Guardado</span
+            >
+          </div>
+          <article class="nota">
+            <h2 class="titulo">Acme: rediseño del panel de pedidos</h2>
+            <p>
+              Reunión del martes con Lucía. El problema principal es que el equipo de despacho abre
+              el panel y no sabe <a href="#">qué sale primero</a>. Hoy todo aparece mezclado y
+              ordenado por fecha de creación.
+            </p>
+            <h3>Acuerdos</h3>
+            <ul class="casilla">
+              <li>
+                <input type="checkbox" checked aria-label="Hecho" /><span
+                  >Ordenar por fecha de entrega, no de creación</span
+                >
+              </li>
+              <li>
+                <input type="checkbox" aria-label="Hecho" /><span
+                  >Agrupar por cliente los que no vencen hoy</span
+                >
+              </li>
+              <li>
+                <input type="checkbox" aria-label="Hecho" /><span
+                  >Enviar propuesta antes del <span class="num">30 dic</span></span
+                >
+              </li>
+            </ul>
+            <blockquote>«Si a las 8 no sé qué despachar, el día ya empezó mal.»</blockquote>
+            <p>El estado se guarda en <code>pedidos.estado</code>; no hace falta migrar nada.</p>
+            <div class="contiene">
+              <h4>Contiene</h4>
+              <a href="#"
+                ><svg class="icono"><use href="#i-notas" /></svg>Bocetos del panel</a
+              >
+              <a href="#"
+                ><svg class="icono"><use href="#i-notas" /></svg>Preguntas para despacho</a
+              >
+            </div>
+          </article>
+          <div class="menu-barra" role="listbox" aria-label="Insertar (muestra del menú /)">
+            <div class="activo">Título 2 <small>##</small></div>
+            <div>Lista de casillas <small>[]</small></div>
+            <div>Nota <small>dentro de esta</small></div>
+          </div>
+        </section>
+
+        <section class="vista" id="v-ordenar" hidden>
+          <div class="ordenar">
+            <p class="meta num">Quedan 12 · capturada ayer, 21:14</p>
+            <div class="papel">Libro que recomendó Carla: «El infinito en un junco»</div>
+            <div class="acciones">
+              <button class="boton principal" type="button">
+                Mover a…
+                <span class="tecla" style="color: inherit; border-color: currentColor">M</span>
+              </button>
+              <button class="boton" type="button">Tarea <span class="tecla">T</span></button>
+              <button class="boton" type="button">Archivar <span class="tecla">A</span></button>
+              <button class="boton peligro" type="button">
+                Eliminar <span class="tecla">E</span>
+              </button>
+              <button class="boton" type="button">Omitir <span class="tecla">S</span></button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <nav class="navegacion" aria-label="Principal">
+      <a href="#" aria-current="page"
+        ><svg class="icono"><use href="#i-inbox" /></svg>Inbox</a
+      >
+      <a href="#"
+        ><svg class="icono"><use href="#i-notas" /></svg>Notas</a
+      >
+      <a href="#"
+        ><svg class="icono"><use href="#i-mas" /></svg>Capturar</a
+      >
+      <a href="#"
+        ><svg class="icono"><use href="#i-buscar" /></svg>Buscar</a
+      >
+    </nav>
+
+    <script>
+      const raiz = document.documentElement;
+      const params = new URLSearchParams(location.search);
+      raiz.dataset.tema =
+        params.get('tema') ||
+        (matchMedia('(prefers-color-scheme: dark)').matches ? 'oscuro' : 'claro');
+      document.getElementById('tema').onclick = () => {
+        raiz.dataset.tema = raiz.dataset.tema === 'oscuro' ? 'claro' : 'oscuro';
+      };
+      const titulos = { inbox: 'Inbox', nota: 'Nota', ordenar: 'Ordenar' };
+      function mostrar(v) {
+        document
+          .querySelectorAll('.cambiar button')
+          .forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.vista === v)));
+        document.querySelectorAll('.vista').forEach((s) => (s.hidden = s.id !== 'v-' + v));
+        document.getElementById('titulo-vista').textContent = titulos[v];
+      }
+      document
+        .querySelectorAll('.cambiar button')
+        .forEach((b) => (b.onclick = () => mostrar(b.dataset.vista)));
+      mostrar(params.get('vista') || 'inbox');
+    </script>
+  </body>
+</html>

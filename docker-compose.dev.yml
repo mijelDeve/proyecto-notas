@@ -1,0 +1,5 @@
+# Solo desarrollo y pruebas: publica PostgreSQL en 127.0.0.1. Lo usan `pnpm db:up` y `pnpm db:down`.
+services:
+  db:
+    ports:
+      - '127.0.0.1:${DB_PORT:-5502}:5432'

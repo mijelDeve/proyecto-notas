@@ -1,0 +1,12 @@
+node_modules
+.next
+dist
+.git
+.env
+.env.*
+!.env.example
+playwright-report
+test-results
+coverage
+e2e
+*.tsbuildinfo
