@@ -44,3 +44,8 @@ export function fechaCompleta(fecha: Date, zona: string): string {
     hourCycle: 'h23',
   }).format(fecha);
 }
+
+/** Solo el día: «22 de enero de 2027». */
+export function fechaDelDia(fecha: Date, zona: string): string {
+  return new Intl.DateTimeFormat('es-PE', { timeZone: zona, dateStyle: 'long' }).format(fecha);
+}

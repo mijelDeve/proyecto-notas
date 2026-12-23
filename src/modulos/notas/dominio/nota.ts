@@ -15,6 +15,8 @@ export interface Nota {
   readonly contenido: Documento;
   /** Título y texto en minúsculas y sin tildes. Se calcula al guardar. */
   readonly textoBusqueda: string;
+  /** Primera línea del texto, ya recortada. Se calcula al guardar para listar sin leer todo el contenido. */
+  readonly primeraLinea: string | null;
   /** Orden entre hermanas (índice fraccionario). Las notas del inbox no tienen. */
   readonly posicion: string | null;
   readonly icono: string | null;
@@ -40,12 +42,18 @@ export function situacion(nota: Nota): Situacion {
 }
 
 /** Texto que se muestra como título; no se guarda (NOTAS.md §7). */
-export function tituloVisible(nota: Pick<Nota, 'titulo' | 'contenido'>): string {
-  return primeraLinea(nota.titulo) ?? primeraLinea(textoPlano(nota.contenido)) ?? 'Sin título';
+export function tituloVisible(nota: Pick<Nota, 'titulo' | 'primeraLinea'>): string {
+  return primeraLinea(nota.titulo) ?? nota.primeraLinea ?? 'Sin título';
 }
 
-export const textoDeBusqueda = (titulo: string, contenido: Documento) =>
-  normalizarParaBusqueda(`${titulo}\n${textoPlano(contenido)}`);
+/** Lo que se calcula del texto al guardar: la búsqueda y la primera línea. */
+export const derivados = (titulo: string, contenido: Documento) => {
+  const texto = textoPlano(contenido);
+  return {
+    textoBusqueda: normalizarParaBusqueda(`${titulo}\n${texto}`),
+    primeraLinea: primeraLinea(texto),
+  };
+};
 
 /** Máximo de caracteres de una captura (también para la API de captura). */
 export const LIMITE_DE_CAPTURA = 20_000;
@@ -82,7 +90,7 @@ export function capturar(datos: DatosDeCaptura, ahora: Date): Resultado<Nota, Er
     enInbox: true,
     titulo: '',
     contenido,
-    textoBusqueda: textoDeBusqueda('', contenido),
+    ...derivados('', contenido),
     posicion: null,
     icono: null,
     favorita: false,

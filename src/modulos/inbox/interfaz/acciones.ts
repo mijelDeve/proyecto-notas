@@ -3,10 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { notas } from '@/composicion/contenedor';
-import { LIMITE_DE_CAPTURA } from '@/modulos/notas';
-
-/** Respuesta de una Server Action. Un fallo inesperado (red, servidor) se lanza: la cola reintenta. */
-export type Respuesta<T = null> = { ok: true; valor: T } | { ok: false; mensaje: string };
+import { LIMITE_DE_CAPTURA, type Respuesta } from '@/modulos/notas';
 
 const id = z.uuid();
 
@@ -35,40 +32,4 @@ export async function capturarAccion(datos: DatosDeCaptura): Promise<Respuesta> 
   if (!r.ok) return { ok: false, mensaje: r.error.mensaje };
   actualizar();
   return { ok: true, valor: null };
-}
-
-export async function archivarAccion(notaId: string): Promise<Respuesta<{ cantidad: number }>> {
-  if (!id.safeParse(notaId).success) return datosInvalidos;
-  const r = await notas.archivarNota(notaId);
-  if (!r.ok) return { ok: false, mensaje: r.error.mensaje };
-  actualizar();
-  return r;
-}
-
-export async function desarchivarAccion(notaId: string): Promise<Respuesta<{ cantidad: number }>> {
-  if (!id.safeParse(notaId).success) return datosInvalidos;
-  const r = await notas.desarchivarNota(notaId);
-  if (!r.ok) return { ok: false, mensaje: r.error.mensaje };
-  actualizar();
-  return r;
-}
-
-export async function eliminarAccion(
-  notaId: string,
-): Promise<Respuesta<{ eliminacionId: string; cantidad: number }>> {
-  if (!id.safeParse(notaId).success) return datosInvalidos;
-  const r = await notas.eliminarNota(notaId);
-  if (!r.ok) return { ok: false, mensaje: r.error.mensaje };
-  actualizar();
-  return r;
-}
-
-export async function deshacerEliminacionAccion(
-  eliminacionId: string,
-): Promise<Respuesta<{ cantidad: number }>> {
-  if (!id.safeParse(eliminacionId).success) return datosInvalidos;
-  const r = await notas.deshacerEliminacion(eliminacionId);
-  if (!r.ok) return { ok: false, mensaje: r.error.mensaje };
-  actualizar();
-  return r;
 }

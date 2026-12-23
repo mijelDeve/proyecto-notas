@@ -3,11 +3,13 @@ import { baseDeDatos } from '@/compartido/infraestructura/base-de-datos';
 import { entorno } from '@/compartido/infraestructura/entorno';
 import { RelojDelSistema } from '@/compartido/infraestructura/reloj-del-sistema';
 import { nuevoUuid } from '@/compartido/infraestructura/uuid';
+import * as arbol from '@/modulos/notas/aplicacion/arbol';
 import * as archivo from '@/modulos/notas/aplicacion/archivar-nota';
 import * as captura from '@/modulos/notas/aplicacion/capturar';
 import * as consultas from '@/modulos/notas/aplicacion/consultas';
 import type { DependenciasDeNotas } from '@/modulos/notas/aplicacion/dependencias';
 import * as papelera from '@/modulos/notas/aplicacion/eliminar-nota';
+import * as guardado from '@/modulos/notas/aplicacion/guardar-contenido';
 import { RepositorioDrizzleDeNotas } from '@/modulos/notas/infraestructura/repositorio-drizzle';
 
 /**
@@ -47,6 +49,8 @@ function enlazar<D, T extends Record<string, unknown>>(
 
 export const notas = enlazar(dependenciasDeNotas, {
   ...captura,
+  ...arbol,
+  ...guardado,
   ...archivo,
   ...papelera,
   ...consultas,

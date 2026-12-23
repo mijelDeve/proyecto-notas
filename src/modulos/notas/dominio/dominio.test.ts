@@ -3,6 +3,7 @@ import { documentoDesdeTexto, textoPlano, type Documento } from './documento';
 import {
   archivar,
   capturar,
+  derivados,
   desarchivar,
   eliminar,
   LIMITE_DE_CAPTURA,
@@ -69,25 +70,21 @@ describe('texto de búsqueda', () => {
 
 describe('título visible', () => {
   it('usa el título si existe', () => {
-    expect(tituloVisible({ titulo: 'Ideas', contenido: documentoDesdeTexto('Otra cosa') })).toBe(
-      'Ideas',
-    );
+    expect(tituloVisible({ titulo: 'Ideas', primeraLinea: 'Otra cosa' })).toBe('Ideas');
   });
 
-  it('sin título, muestra la primera línea con texto del contenido', () => {
-    expect(
-      tituloVisible({ titulo: '  ', contenido: documentoDesdeTexto('\n  Llamar a Ana  \nmás') }),
-    ).toBe('Llamar a Ana');
+  it('sin título, muestra la primera línea con texto del contenido, recortada', () => {
+    const { primeraLinea } = derivados('', documentoDesdeTexto('\n  Llamar a Ana  \nmás'));
+    expect(tituloVisible({ titulo: '  ', primeraLinea })).toBe('Llamar a Ana');
+    const larga = derivados('', documentoDesdeTexto('a'.repeat(500))).primeraLinea ?? '';
+    expect(larga).toHaveLength(120);
+    expect(larga.endsWith('…')).toBe(true);
   });
 
   it('sin título ni contenido, «Sin título»', () => {
-    expect(tituloVisible({ titulo: '', contenido: { type: 'doc' } })).toBe('Sin título');
-  });
-
-  it('recorta una primera línea muy larga', () => {
-    const titulo = tituloVisible({ titulo: '', contenido: documentoDesdeTexto('a'.repeat(500)) });
-    expect(titulo.length).toBe(120);
-    expect(titulo.endsWith('…')).toBe(true);
+    expect(
+      tituloVisible({ titulo: '', primeraLinea: derivados('', { type: 'doc' }).primeraLinea }),
+    ).toBe('Sin título');
   });
 });
 

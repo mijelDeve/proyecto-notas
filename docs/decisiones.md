@@ -45,3 +45,18 @@ La API ya es conocida porque la construimos juntos: `POST /api/v1/tasks` con una
 - **Tema por dispositivo.** Ajustes guarda «Como el sistema», «Claro» u «Oscuro» en el navegador, y se aplica antes de pintar para que no parpadee.
 - **Enter en PC.** Con puntero fino (PC), Enter guarda y Shift + Enter hace otra línea; en el celular, Enter es salto de línea y se guarda con el botón. Ctrl/Cmd + Enter guarda en ambos.
 - **Atajo global de captura:** `Ctrl/Cmd + Shift + Espacio`. En el inbox enfoca su campo; en otras pantallas abre un panel.
+
+## Etapa 2: notas
+
+- **Orden entre hermanas:** índice fraccionario en base 62 (`dominio/posicion.ts`). Subir o bajar cambia solo la clave de esa nota. La columna `posicion` usa `COLLATE "C"` para ordenar byte a byte, igual que en el código.
+- **Primera línea guardada:** `primera_linea` se calcula al guardar. Así, el árbol y las listas muestran el título visible sin leer el contenido. El título sigue sin guardarse cuando está vacío (§7).
+- **Conflictos:** cada guardado manda la versión con que se empezó a escribir. El `UPDATE` solo se aplica si esa versión sigue siendo la guardada; si no, vuelve la otra versión y se elige entre «Quedarme con esta», «Usar la otra» o «Conservar ambas». «Conservar ambas» guarda lo escrito aquí como copia («… (copia)») junto a la nota.
+- **Texto sin confirmar:** queda en `localStorage` (`notas:sin-guardar:<id>`) hasta que el servidor lo confirma. Al abrir la nota se recupera y se reenvía con su versión original; si la nota cambió entretanto, aparece el conflicto.
+- **Guardado:** 800 ms después de la última tecla, al cambiar de pantalla, al ocultar la pestaña y al volver la conexión. Sin red, se reintenta cada 5 s. Escribir no recarga la página; solo se actualiza el árbol cuando cambia el título visible.
+- **Movimientos:** se hacen dentro de una transacción con `pg_advisory_xact_lock`, para que dos movimientos simultáneos no formen un ciclo (probado en integración).
+- **Restaurar sin madre:** si la nota madre está archivada, en la papelera o borrada, la nota vuelve a la raíz y se avisa.
+- **Purga de la papelera:** `src/instrumentation.ts` la ejecuta al arrancar y luego cada 6 horas, a través de `composicion/purga.ts`.
+- **Celular:** la navegación inferior es Inbox, Notas, Capturar y Ajustes. «Buscar» llega en la etapa 3 y reemplazará a Ajustes, que pasará a la pantalla Notas. Archivo y Papelera se abren desde la pantalla Notas.
+- **Árbol lateral:** se envía completo (id, madre, título, favorita), sin contenido; 5 000 notas se leen en menos de 1 s (prueba de integración). Los niveles abiertos se recuerdan en el dispositivo.
+- **Enlaces:** solo `http`, `https` y `mailto`. Pegar conserva la estructura y descarta estilos porque el esquema del editor no tiene colores ni fuentes.
+- **Pendiente de etapa 4:** las imágenes del editor (§9) y el borrado de adjuntos en la purga.

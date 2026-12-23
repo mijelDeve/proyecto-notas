@@ -1,6 +1,7 @@
 'use client';
 
 import { ArchiveIcon, CloudOffIcon, EllipsisIcon, Trash2Icon } from 'lucide-react';
+import Link from 'next/link';
 import { DropdownMenu } from 'radix-ui';
 import { useTransition } from 'react';
 import { toast } from 'sonner';
@@ -11,7 +12,7 @@ import {
   deshacerEliminacionAccion,
   eliminarAccion,
   type Respuesta,
-} from './acciones';
+} from '@/modulos/notas';
 import {
   quitarDeLaCola,
   useEnLinea,
@@ -173,7 +174,12 @@ function FilaGuardada({ nota, indice }: { nota: FilaDelInbox; indice: number }) 
       )}
     >
       <div className="min-w-0 flex-1">
-        <Texto>{nota.texto}</Texto>
+        <Link
+          href={`/notas/${nota.id}`}
+          className="rounded-control focus-visible:outline-acento [@media(hover:hover)]:hover:decoration-borde-fuerte block [@media(hover:hover)]:hover:underline"
+        >
+          <Texto>{nota.texto}</Texto>
+        </Link>
         <p className="text-secundario cifras mt-1 text-[13px] leading-[18px]">
           <time title={nota.fechaCompleta}>{nota.cuando}</time>
         </p>

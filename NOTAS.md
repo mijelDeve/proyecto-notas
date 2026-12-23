@@ -348,8 +348,8 @@ Al terminar cada etapa: ejecuta las pruebas, muestra capturas en 375 y 1440 px, 
 - [ ] *Pausa: usarlo unos días desde el celular*
 
 **Etapa 2. Notas**
-- [ ] Editor, guardado automático y control de conflictos
-- [ ] Árbol, mover, favoritas, archivo y papelera
+- [x] Editor, guardado automático y control de conflictos (imágenes en la etapa 4)
+- [x] Árbol, mover, favoritas, archivo y papelera
 
 **Etapa 3. Ordenar y buscar**
 - [ ] Flujo para ordenar el inbox
