@@ -53,3 +53,19 @@ export async function purgarPapelera(deps: DependenciasDeNotas): Promise<number>
   const limite = new Date(deps.reloj.ahora().getTime() - DIAS_EN_PAPELERA * 86_400_000);
   return deps.notas.purgarEliminadasAntesDe(limite);
 }
+
+/** Envía varias notas a la papelera. Devuelve cada `eliminacionId` para poder deshacerlo. */
+export async function eliminarVarias(
+  deps: DependenciasDeNotas,
+  ids: readonly string[],
+): Promise<Resultado<{ eliminaciones: string[]; cantidad: number }, ErrorDeNotas>> {
+  const eliminaciones: string[] = [];
+  let cantidad = 0;
+  for (const id of ids) {
+    const r = await eliminarNota(deps, id);
+    if (!r.ok) return r;
+    eliminaciones.push(r.valor.eliminacionId);
+    cantidad += r.valor.cantidad;
+  }
+  return exito({ eliminaciones, cantidad });
+}

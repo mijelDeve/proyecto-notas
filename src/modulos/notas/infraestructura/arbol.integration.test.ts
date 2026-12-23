@@ -8,6 +8,7 @@ import { archivarNota } from '../aplicacion/archivar-nota';
 import { cambiarOrden, crearNota, moverNota } from '../aplicacion/arbol';
 import type { DependenciasDeNotas } from '../aplicacion/dependencias';
 import { eliminarNota, purgarPapelera } from '../aplicacion/eliminar-nota';
+import { buscarNotas } from '../aplicacion/buscar';
 import { guardarContenido } from '../aplicacion/guardar-contenido';
 import { documentoDesdeTexto } from '../dominio/documento';
 import { posicionEntre } from '../dominio/posicion';
@@ -113,5 +114,35 @@ describe('árbol en PostgreSQL', () => {
     const ms = performance.now() - inicio;
     expect(arbol).toHaveLength(5000);
     expect(ms).toBeLessThan(1000);
+  });
+});
+
+describe('búsqueda en PostgreSQL', () => {
+  it('trata % y _ como texto, no como comodines', async () => {
+    await crear('Descuento 50% en enero');
+    await crear('Otra nota');
+    const r = await deps().notas.buscarTexto('50%', { incluirArchivo: false, limite: 10 });
+    expect(r.map((n) => n.titulo)).toEqual(['Descuento 50% en enero']);
+    expect(await deps().notas.buscarTexto('%', { incluirArchivo: false, limite: 10 })).toHaveLength(
+      1,
+    );
+    expect(await deps().notas.buscarTexto('_', { incluirArchivo: false, limite: 10 })).toHaveLength(
+      0,
+    );
+  });
+
+  it('con 5 000 notas, buscar responde rápido', async () => {
+    await baseDeDatos().execute(sql`
+      insert into notas (id, padre_id, en_inbox, titulo, contenido, texto_busqueda, primera_linea, posicion, capturada_en, creada_en, actualizada_en)
+      select gen_random_uuid(), null, false, 'Nota ' || i, '{"type":"doc"}',
+        'nota ' || i || ' ' || md5(i::text) || ' texto de relleno para que pese', null, 'V' || lpad(i::text, 5, '0'), now(), now(), now()
+      from generate_series(1, 5000) i`);
+    await crear('Reunión con Lucía');
+    await baseDeDatos().execute(sql`analyze notas`);
+    const inicio = performance.now();
+    const r = await buscarNotas(deps(), 'lucia', { incluirArchivo: false });
+    const ms = performance.now() - inicio;
+    expect(r.resultados.map((x) => x.titulo)).toEqual(['Reunión con Lucía']);
+    expect(ms).toBeLessThan(500);
   });
 });

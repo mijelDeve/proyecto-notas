@@ -7,7 +7,7 @@ import { Hoja } from '@/compartido/interfaz/hoja';
 import { ejecutar } from '@/compartido/interfaz/ejecutar';
 import { cn } from '@/compartido/interfaz/utilidades';
 import { normalizarParaBusqueda } from '../dominio/texto';
-import { moverNotaAccion } from './acciones';
+import { moverVariasAccion } from './acciones';
 import { leerDestinosRecientes, recordarDestino } from './destinos-recientes';
 import type { NotaEnLista } from './vista';
 
@@ -15,7 +15,19 @@ import type { NotaEnLista } from './vista';
 const MAXIMO_SIN_BUSCAR = 60;
 const MAXIMO_DE_RESULTADOS = 100;
 
-type Destino = { readonly id: string | null; readonly titulo: string; readonly ruta: string };
+export type Destino = {
+  readonly id: string | null;
+  readonly titulo: string;
+  readonly ruta: string;
+};
+
+/** Qué se mueve: una nota o varias capturas seleccionadas. */
+export type LoQueSeMueve = {
+  readonly ids: readonly string[];
+  /** Dónde está ahora (para marcarlo); `undefined` si está en el inbox. */
+  readonly padreActual: string | null | undefined;
+  readonly descripcion: string;
+};
 
 /**
  * «Mover a…»: elegir la nota madre con un buscador, sin arrastrar (NOTAS.md §10). No ofrece
@@ -24,13 +36,16 @@ type Destino = { readonly id: string | null; readonly titulo: string; readonly r
 export function MoverNota({
   abierta,
   alCambiar,
-  nota,
+  mover: aMover,
   notas,
+  alMovida,
 }: {
   abierta: boolean;
   alCambiar: (abierta: boolean) => void;
-  nota: { id: string; padreId: string | null; enInbox: boolean; titulo: string };
+  mover: LoQueSeMueve;
   notas: readonly NotaEnLista[];
+  /** Si se da, avisa quien llama (por ejemplo, con «Deshacer»); si no, un aviso simple. */
+  alMovida?: (destino: Destino) => void;
 }) {
   const [consulta, setConsulta] = useState('');
   const [moviendo, setMoviendo] = useState(false);
@@ -40,8 +55,8 @@ export function MoverNota({
     const hijas = new Map<string | null, NotaEnLista[]>();
     for (const n of notas) hijas.set(n.padreId, [...(hijas.get(n.padreId) ?? []), n]);
     // La nota y todo lo que contiene no son destinos posibles
-    const fuera = new Set<string>([nota.id]);
-    const pila = [nota.id];
+    const fuera = new Set<string>(aMover.ids);
+    const pila = [...aMover.ids];
     while (pila.length) {
       for (const h of hijas.get(pila.pop()!) ?? []) {
         fuera.add(h.id);
@@ -68,7 +83,7 @@ export function MoverNota({
     };
     recorrer(null);
     return { candidatas: orden, rutaDe };
-  }, [notas, nota.id]);
+  }, [notas, aMover.ids]);
 
   const recientes = useMemo(() => {
     if (!abierta) return [];
@@ -88,13 +103,14 @@ export function MoverNota({
   async function mover(destino: Destino) {
     if (moviendo) return;
     setMoviendo(true);
-    const r = await ejecutar(() => moverNotaAccion(nota.id, destino.id));
+    const r = await ejecutar(() => moverVariasAccion([...aMover.ids], destino.id));
     setMoviendo(false);
     if (!r) return;
     if (destino.id) recordarDestino(destino.id);
     alCambiar(false);
     setConsulta('');
-    toast.success(destino.id ? `Movida a «${destino.titulo}»` : 'Movida a Notas');
+    if (alMovida) alMovida(destino);
+    else toast.success(destino.id ? `Movida a «${destino.titulo}»` : 'Movida a Notas');
   }
 
   // Flechas para recorrer las opciones desde el buscador
@@ -117,7 +133,7 @@ export function MoverNota({
   }
 
   const opcion = (d: Destino, clave: string, icono: 'raiz' | 'nota' = 'nota') => {
-    const aqui = d.id === (nota.enInbox ? undefined : nota.padreId);
+    const aqui = d.id === aMover.padreActual;
     const Icono = icono === 'raiz' ? HomeIcon : FileTextIcon;
     return (
       <li key={clave}>
@@ -153,7 +169,7 @@ export function MoverNota({
         alCambiar(a);
       }}
       titulo="Mover a…"
-      descripcion={`«${nota.titulo}» y lo que contiene.`}
+      descripcion={aMover.descripcion}
     >
       <div onKeyDown={alPulsar}>
         <div className="relative">

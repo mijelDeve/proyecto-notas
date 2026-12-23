@@ -1,3 +1,4 @@
+import type { Documento } from '../../dominio/documento';
 import type { Nota } from '../../dominio/nota';
 
 /** Lo necesario para listar una nota sin leer su contenido. */
@@ -49,6 +50,17 @@ export interface RepositorioDeNotas {
   contarDescendientes(id: string): Promise<number>;
   /** La nota y todas sus descendientes, la nota primero. Vacío si no existe. */
   conDescendientes(id: string): Promise<Nota[]>;
+
+  /**
+   * Notas cuyo `textoBusqueda` contiene la consulta ya normalizada, sin las de la papelera,
+   * de la actualizada más recientemente a la más antigua (índice `pg_trgm`, NOTAS.md §10).
+   */
+  buscarTexto(
+    consulta: string,
+    opciones: { readonly incluirArchivo: boolean; readonly limite: number },
+  ): Promise<ResumenDeNota[]>;
+  /** El contenido de varias notas, para armar los fragmentos de los resultados. */
+  contenidos(ids: readonly string[]): Promise<Map<string, Documento>>;
 
   /** Notas archivadas que encabezan lo que se archivó junto, de la más reciente a la más antigua. */
   archivadas(): Promise<ResumenDeNota[]>;

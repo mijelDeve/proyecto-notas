@@ -56,7 +56,18 @@ La API ya es conocida porque la construimos juntos: `POST /api/v1/tasks` con una
 - **Movimientos:** se hacen dentro de una transacción con `pg_advisory_xact_lock`, para que dos movimientos simultáneos no formen un ciclo (probado en integración).
 - **Restaurar sin madre:** si la nota madre está archivada, en la papelera o borrada, la nota vuelve a la raíz y se avisa.
 - **Purga de la papelera:** `src/instrumentation.ts` la ejecuta al arrancar y luego cada 6 horas, a través de `composicion/purga.ts`.
-- **Celular:** la navegación inferior es Inbox, Notas, Capturar y Ajustes. «Buscar» llega en la etapa 3 y reemplazará a Ajustes, que pasará a la pantalla Notas. Archivo y Papelera se abren desde la pantalla Notas.
+- **Celular:** la navegación inferior era Inbox, Notas, Capturar y Ajustes hasta la etapa 3 (ver abajo).
 - **Árbol lateral:** se envía completo (id, madre, título, favorita), sin contenido; 5 000 notas se leen en menos de 1 s (prueba de integración). Los niveles abiertos se recuerdan en el dispositivo.
 - **Enlaces:** solo `http`, `https` y `mailto`. Pegar conserva la estructura y descarta estilos porque el esquema del editor no tiene colores ni fuentes.
 - **Pendiente de etapa 4:** las imágenes del editor (§9) y el borrado de adjuntos en la purga.
+
+## Etapa 3: ordenar y buscar
+
+- **Ordenar el inbox** (`/inbox/ordenar`): una captura a la vez, de la más antigua a la más nueva. Acciones: Mover (M), Archivar (A), Eliminar (E) y Omitir (S). Deshacer con Z o Ctrl/Cmd+Z, que deshace la última acción aunque su aviso ya se haya cerrado. Las teclas no tienen animación. En el celular, las acciones van en una barra fija sobre la navegación.
+- **«Convertir en tarea» (T)** no está todavía: depende de la integración con `mis-tareas` (etapa 5).
+- **Omitidas:** al terminar, se ofrece revisar otra vez las que omitiste. Omitir no cambia nada en la base.
+- **Selección múltiple** en la lista del inbox: Mover, Archivar y Eliminar varias juntas, con Deshacer. Mover varias y devolverlas al inbox pasan en una sola transacción. Una nota que ya tiene hijas no vuelve al inbox (el inbox es plano).
+- **Eliminar varias:** cada nota recibe su propio identificador de eliminación, así Deshacer las devuelve todas y la papelera las sigue mostrando por separado.
+- **Búsqueda** (`/buscar?q=…&archivo=1`): la consulta vive en la dirección. PostgreSQL filtra con `LIKE` sobre `texto_busqueda`, que está en minúsculas, sin tildes e indexado con trigramas. Trae hasta 200 candidatas, que la aplicación ordena: primero las que coinciden en el título, luego las más recientes. Se muestran 50 y se avisa si hay más. Se busca desde 2 letras. El archivo solo se incluye si se pide; la papelera nunca.
+- **Ctrl/Cmd + K** abre la búsqueda sin animación; si ya estás en ella, enfoca el campo. Flecha abajo pasa del campo a los resultados.
+- **Celular:** la navegación inferior queda Inbox, Notas, Capturar y Buscar. Ajustes, Archivo y Papelera se abren desde la pantalla Notas, que también se marca activa en esas tres pantallas.

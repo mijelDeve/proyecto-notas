@@ -162,3 +162,18 @@ export function cabezasDelGrupo(grupo: readonly Nota[]): Nota[] {
   const ids = new Set(grupo.map((n) => n.id));
   return grupo.filter((n) => n.padreId === null || !ids.has(n.padreId));
 }
+
+/**
+ * Devuelve al inbox una nota que se acababa de mover desde ahí (deshacer «Mover» al ordenar).
+ * Una nota con hijas no puede volver: en el inbox no se contienen notas.
+ */
+export function devolverAlInbox(
+  nota: Nota,
+  tieneHijas: boolean,
+  ahora: Date,
+): Resultado<Nota, ErrorDeNotas> {
+  if (situacion(nota) !== 'arbol' || tieneHijas) {
+    return fallo(errorDeNegocio('no_se_puede_mover_ahi', 'Esta nota ya no puede volver al inbox.'));
+  }
+  return exito({ ...nota, padreId: null, enInbox: true, posicion: null, actualizadaEn: ahora });
+}

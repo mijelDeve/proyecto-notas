@@ -113,6 +113,24 @@ export class NotasEnMemoria implements RepositorioDeNotas {
     return resultado;
   }
 
+  async buscarTexto(consulta: string, opciones: { incluirArchivo: boolean; limite: number }) {
+    return this.todas()
+      .filter((n) => !n.eliminadaEn && (opciones.incluirArchivo || !n.archivadaEn))
+      .filter((n) => n.textoBusqueda.includes(consulta))
+      .sort((a, b) => b.actualizadaEn.getTime() - a.actualizadaEn.getTime())
+      .slice(0, opciones.limite)
+      .map(resumen);
+  }
+
+  async contenidos(ids: readonly string[]) {
+    return new Map(
+      ids.flatMap((id) => {
+        const n = this.notas.get(id);
+        return n ? [[id, n.contenido] as const] : [];
+      }),
+    );
+  }
+
   async archivadas() {
     return this.todas()
       .filter((n) => situacion(n) === 'archivada')

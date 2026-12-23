@@ -1,4 +1,4 @@
-import { ArchiveIcon, ChevronRightIcon, Trash2Icon } from 'lucide-react';
+import { ArchiveIcon, ChevronRightIcon, Settings2Icon, Trash2Icon } from 'lucide-react';
 import Link from 'next/link';
 import { notas } from '@/composicion/contenedor';
 import { BotonNuevaNota, ListaDeNotas, paraLista } from '@/modulos/notas';
@@ -55,6 +55,13 @@ export default async function PaginaDeNotas() {
           <Link href="/papelera" className={enlace}>
             <Trash2Icon className="text-secundario size-[18px]" aria-hidden />
             <span className="flex-1">Papelera</span>
+            <ChevronRightIcon className="text-tenue size-4" aria-hidden />
+          </Link>
+        </li>
+        <li>
+          <Link href="/ajustes" className={enlace}>
+            <Settings2Icon className="text-secundario size-[18px]" aria-hidden />
+            <span className="flex-1">Ajustes</span>
             <ChevronRightIcon className="text-tenue size-4" aria-hidden />
           </Link>
         </li>

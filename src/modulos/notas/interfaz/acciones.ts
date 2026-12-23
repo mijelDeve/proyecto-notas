@@ -148,3 +148,61 @@ export async function eliminarDefinitivamenteAccion(
   if (!id.safeParse(eliminacionId).success) return datosInvalidos;
   return responder(await notas.eliminarDefinitivamente(eliminacionId), (v) => v);
 }
+
+/** Hasta cuántas notas se pueden seleccionar a la vez desde el inbox. */
+const varias = z.array(id).min(1).max(500);
+
+export async function moverVariasAccion(
+  ids: string[],
+  destinoId: string | null,
+): Promise<Respuesta<{ cantidad: number }>> {
+  if (!varias.safeParse(ids).success || (destinoId && !id.safeParse(destinoId).success)) {
+    return datosInvalidos;
+  }
+  return responder(await notas.moverVarias(ids, destinoId), (v) => v);
+}
+
+export async function archivarVariasAccion(
+  ids: string[],
+): Promise<Respuesta<{ cantidad: number }>> {
+  if (!varias.safeParse(ids).success) return datosInvalidos;
+  return responder(await notas.archivarVarias(ids), (v) => v);
+}
+
+export async function desarchivarVariasAccion(ids: string[]): Promise<Respuesta> {
+  if (!varias.safeParse(ids).success) return datosInvalidos;
+  for (const n of ids) {
+    const r = await notas.desarchivarNota(n);
+    if (!r.ok) return { ok: false, mensaje: r.error.mensaje };
+  }
+  actualizar();
+  return { ok: true, valor: null };
+}
+
+export async function eliminarVariasAccion(
+  ids: string[],
+): Promise<Respuesta<{ eliminaciones: string[]; cantidad: number }>> {
+  if (!varias.safeParse(ids).success) return datosInvalidos;
+  return responder(await notas.eliminarVarias(ids), (v) => v);
+}
+
+export async function deshacerEliminacionesAccion(eliminaciones: string[]): Promise<Respuesta> {
+  if (!varias.safeParse(eliminaciones).success) return datosInvalidos;
+  for (const e of eliminaciones) {
+    const r = await notas.deshacerEliminacion(e);
+    if (!r.ok) return { ok: false, mensaje: r.error.mensaje };
+  }
+  actualizar();
+  return { ok: true, valor: null };
+}
+
+/** Deshace «Mover» de capturas: vuelven al inbox. */
+export async function devolverAlInboxAccion(ids: string[]): Promise<Respuesta> {
+  if (!varias.safeParse(ids).success) return datosInvalidos;
+  for (const n of ids) {
+    const r = await notas.devolverAlInbox(n);
+    if (!r.ok) return { ok: false, mensaje: r.error.mensaje };
+  }
+  actualizar();
+  return { ok: true, valor: null };
+}

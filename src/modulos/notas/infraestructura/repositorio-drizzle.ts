@@ -6,6 +6,7 @@ import type {
   RepositorioDeNotas,
   ResumenDeNota,
 } from '../aplicacion/puertos/repositorio-de-notas';
+import type { Documento } from '../dominio/documento';
 import type { Nota } from '../dominio/nota';
 import { notas } from './notas.esquema';
 
@@ -179,6 +180,35 @@ export class RepositorioDrizzleDeNotas implements RepositorioDeNotas {
       .from(notas)
       .where(inArray(notas.id, [...nivel.keys()]));
     return filas.map(aNota).sort((a, b) => (nivel.get(a.id) ?? 0) - (nivel.get(b.id) ?? 0));
+  }
+
+  async buscarTexto(
+    consulta: string,
+    opciones: { incluirArchivo: boolean; limite: number },
+  ): Promise<ResumenDeNota[]> {
+    // `textoBusqueda` ya está en minúsculas y sin tildes: LIKE basta y usa el índice trigram
+    const patron = `%${consulta.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
+    return this.bd
+      .select(columnasDeResumen)
+      .from(notas)
+      .where(
+        and(
+          isNull(notas.eliminadaEn),
+          opciones.incluirArchivo ? undefined : isNull(notas.archivadaEn),
+          sql`${notas.textoBusqueda} like ${patron}`,
+        ),
+      )
+      .orderBy(desc(notas.actualizadaEn))
+      .limit(opciones.limite);
+  }
+
+  async contenidos(ids: readonly string[]) {
+    if (ids.length === 0) return new Map<string, Documento>();
+    const filas = await this.bd
+      .select({ id: notas.id, contenido: notas.contenido })
+      .from(notas)
+      .where(inArray(notas.id, [...ids]));
+    return new Map(filas.map((f) => [f.id, f.contenido]));
   }
 
   async archivadas(): Promise<ResumenDeNota[]> {

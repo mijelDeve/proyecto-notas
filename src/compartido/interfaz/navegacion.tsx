@@ -5,6 +5,7 @@ import {
   FileTextIcon,
   InboxIcon,
   PlusIcon,
+  SearchIcon,
   Settings2Icon,
   Trash2Icon,
 } from 'lucide-react';
@@ -39,8 +40,8 @@ export function Navegacion({
     enInbox > 0 ? (
       <span className="text-secundario cifras ml-auto text-[13px]">{enInbox}</span>
     ) : null;
-  // En el celular, «Notas» incluye el archivo, la papelera y cada nota abierta
-  const enNotas = ['/notas', '/archivo', '/papelera'].some((h) => esActual(ruta, h));
+  // En el celular, «Notas» incluye el archivo, la papelera, los ajustes y cada nota abierta
+  const enNotas = ['/notas', '/archivo', '/papelera', '/ajustes'].some((h) => esActual(ruta, h));
 
   return (
     <>
@@ -51,6 +52,11 @@ export function Navegacion({
             <InboxIcon className="text-secundario size-[18px]" aria-hidden />
             Inbox
             {numero}
+          </Link>
+          <Link href="/buscar" aria-current={actual('/buscar')} className={enlaceLateral}>
+            <SearchIcon className="text-secundario size-[18px]" aria-hidden />
+            Buscar
+            <kbd className="text-secundario ml-auto font-sans text-[12px]">Ctrl K</kbd>
           </Link>
           {lateral}
           <div className="border-borde mt-auto flex flex-col gap-0.5 border-t pt-2">
@@ -86,9 +92,9 @@ export function Navegacion({
           <PlusIcon className="size-5" aria-hidden />
           Capturar
         </button>
-        <Link href="/ajustes" aria-current={actual('/ajustes')} className={enlaceInferior}>
-          <Settings2Icon className="size-5" aria-hidden />
-          Ajustes
+        <Link href="/buscar" aria-current={actual('/buscar')} className={enlaceInferior}>
+          <SearchIcon className="size-5" aria-hidden />
+          Buscar
         </Link>
       </nav>
     </>

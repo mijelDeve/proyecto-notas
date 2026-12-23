@@ -1,16 +1,34 @@
 'use client';
 
-import { ArchiveIcon, CloudOffIcon, EllipsisIcon, Trash2Icon } from 'lucide-react';
+import {
+  ArchiveIcon,
+  CheckSquareIcon,
+  CloudOffIcon,
+  EllipsisIcon,
+  FolderInputIcon,
+  ListOrderedIcon,
+  Trash2Icon,
+  XIcon,
+} from 'lucide-react';
 import Link from 'next/link';
 import { DropdownMenu } from 'radix-ui';
-import { useTransition } from 'react';
+import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
+import { Boton } from '@/compartido/interfaz/boton';
+import { ejecutar as ejecutarYAvisar } from '@/compartido/interfaz/ejecutar';
 import { cn } from '@/compartido/interfaz/utilidades';
 import {
   archivarAccion,
+  archivarVariasAccion,
   desarchivarAccion,
+  desarchivarVariasAccion,
   deshacerEliminacionAccion,
+  deshacerEliminacionesAccion,
+  devolverAlInboxAccion,
   eliminarAccion,
+  eliminarVariasAccion,
+  MoverNota,
+  type NotaEnLista,
   type Respuesta,
 } from '@/modulos/notas';
 import {
@@ -53,7 +71,59 @@ function enfocarDespues(indice: number) {
   }, 50);
 }
 
-export function ListaDelInbox({ notas }: { notas: readonly FilaDelInbox[] }) {
+export function ListaDelInbox({
+  notas,
+  arbol,
+}: {
+  notas: readonly FilaDelInbox[];
+  arbol: readonly NotaEnLista[];
+}) {
+  const [seleccionando, setSeleccionando] = useState(false);
+  const [seleccion, setSeleccion] = useState<ReadonlySet<string>>(new Set());
+  const [moviendo, setMoviendo] = useState(false);
+  // Solo lo que sigue en la lista (otra pestaña pudo ordenar algo)
+  const elegidas = notas.filter((n) => seleccion.has(n.id)).map((n) => n.id);
+
+  const terminar = () => {
+    setSeleccionando(false);
+    setSeleccion(new Set());
+  };
+  const alternar = (id: string) =>
+    setSeleccion((antes) => {
+      const siguiente = new Set(antes);
+      if (!siguiente.delete(id)) siguiente.add(id);
+      return siguiente;
+    });
+  const cuantas = (n: number, una: string, varias: string) => (n === 1 ? una : `${n} ${varias}`);
+
+  async function archivarElegidas() {
+    const ids = elegidas;
+    if (!(await ejecutarYAvisar(() => archivarVariasAccion(ids)))) return;
+    terminar();
+    toast(cuantas(ids.length, 'Archivada', 'archivadas'), {
+      duration: DURACION_DESHACER,
+      action: {
+        label: 'Deshacer',
+        onClick: () => void ejecutarYAvisar(() => desarchivarVariasAccion(ids)),
+      },
+    });
+  }
+
+  async function eliminarElegidas() {
+    const ids = elegidas;
+    const r = await ejecutarYAvisar(() => eliminarVariasAccion(ids));
+    if (!r) return;
+    terminar();
+    toast(cuantas(ids.length, 'Enviada a la papelera', 'en la papelera'), {
+      duration: DURACION_DESHACER,
+      action: {
+        label: 'Deshacer',
+        onClick: () =>
+          void ejecutarYAvisar(() => deshacerEliminacionesAccion(r.valor.eliminaciones)),
+      },
+    });
+  }
+
   const pendientes = usePendientes();
   const enLinea = useEnLinea();
   const enServidor = new Set(notas.map((n) => n.id));
@@ -63,9 +133,99 @@ export function ListaDelInbox({ notas }: { notas: readonly FilaDelInbox[] }) {
 
   return (
     <section aria-labelledby="titulo-lista" className="mt-4 lg:mt-6">
-      <h2 id="titulo-lista" className="text-secundario cifras text-[13px] leading-[18px]">
-        {total === 0 ? 'Nada por ordenar' : `${total} por ordenar`}
-      </h2>
+      {seleccionando ? (
+        <div
+          role="toolbar"
+          aria-label="Acciones para las seleccionadas"
+          className="border-borde bg-lienzo sticky top-0 z-20 -mx-1 flex flex-wrap items-center gap-1 border-b px-1 py-1.5"
+        >
+          <p
+            id="titulo-lista"
+            role="status"
+            className="cifras mr-auto pl-1 text-[15px] font-semibold"
+          >
+            {elegidas.length === 0
+              ? 'Elige capturas'
+              : cuantas(elegidas.length, '1 seleccionada', 'seleccionadas')}
+          </p>
+          <Boton
+            variante="fantasma"
+            disabled={elegidas.length === 0}
+            onClick={() => setMoviendo(true)}
+          >
+            <FolderInputIcon aria-hidden />
+            <span className="max-sm:sr-only">Mover</span>
+          </Boton>
+          <Boton
+            variante="fantasma"
+            disabled={elegidas.length === 0}
+            onClick={() => void archivarElegidas()}
+          >
+            <ArchiveIcon aria-hidden />
+            <span className="max-sm:sr-only">Archivar</span>
+          </Boton>
+          <Boton
+            variante="fantasma"
+            className="text-peligro"
+            disabled={elegidas.length === 0}
+            onClick={() => void eliminarElegidas()}
+          >
+            <Trash2Icon aria-hidden />
+            <span className="max-sm:sr-only">Eliminar</span>
+          </Boton>
+          <Boton variante="fantasma" onClick={terminar}>
+            <XIcon aria-hidden />
+            <span className="max-sm:sr-only">Cancelar</span>
+          </Boton>
+        </div>
+      ) : (
+        <div className="flex min-h-11 flex-wrap items-center gap-2">
+          <h2
+            id="titulo-lista"
+            className="text-secundario cifras mr-auto text-[13px] leading-[18px]"
+          >
+            {total === 0 ? 'Nada por ordenar' : `${total} por ordenar`}
+          </h2>
+          {notas.length > 0 && (
+            <>
+              <Boton variante="fantasma" onClick={() => setSeleccionando(true)}>
+                <CheckSquareIcon aria-hidden />
+                <span className="max-sm:sr-only">Seleccionar</span>
+              </Boton>
+              <Boton comoHijo>
+                <Link href="/inbox/ordenar">
+                  <ListOrderedIcon aria-hidden />
+                  Ordenar
+                </Link>
+              </Boton>
+            </>
+          )}
+        </div>
+      )}
+      <MoverNota
+        abierta={moviendo}
+        alCambiar={setMoviendo}
+        mover={{
+          ids: elegidas,
+          padreActual: undefined,
+          descripcion:
+            elegidas.length === 1
+              ? 'La captura sale del inbox.'
+              : `Las ${elegidas.length} capturas salen del inbox.`,
+        }}
+        notas={arbol}
+        alMovida={(destino) => {
+          const ids = elegidas;
+          terminar();
+          toast(`${cuantas(ids.length, 'Movida', 'movidas')} a «${destino.titulo}»`, {
+            duration: DURACION_DESHACER,
+            action: {
+              label: 'Deshacer',
+              onClick: () => void ejecutarYAvisar(() => devolverAlInboxAccion(ids)),
+            },
+          });
+        }}
+      />
       {!enLinea && (
         <p role="status" className="text-aviso mt-2 flex items-start gap-2 text-[14px] leading-5">
           <CloudOffIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
@@ -78,11 +238,19 @@ export function ListaDelInbox({ notas }: { notas: readonly FilaDelInbox[] }) {
         </p>
       ) : (
         <ul className="border-borde mt-3 border-t">
-          {porEnviar.map((p) => (
-            <FilaPendiente key={p.id} captura={p} enLinea={enLinea} />
-          ))}
+          {!seleccionando &&
+            porEnviar.map((p) => <FilaPendiente key={p.id} captura={p} enLinea={enLinea} />)}
           {notas.map((n, i) => (
-            <FilaGuardada key={n.id} nota={n} indice={porEnviar.length + i} />
+            <FilaGuardada
+              key={n.id}
+              nota={n}
+              indice={porEnviar.length + i}
+              seleccion={
+                seleccionando
+                  ? { marcada: seleccion.has(n.id), alternar: () => alternar(n.id) }
+                  : null
+              }
+            />
           ))}
         </ul>
       )}
@@ -134,7 +302,15 @@ function FilaPendiente({ captura, enLinea }: { captura: CapturaPendiente; enLine
   );
 }
 
-function FilaGuardada({ nota, indice }: { nota: FilaDelInbox; indice: number }) {
+function FilaGuardada({
+  nota,
+  indice,
+  seleccion,
+}: {
+  nota: FilaDelInbox;
+  indice: number;
+  seleccion: { marcada: boolean; alternar: () => void } | null;
+}) {
   const [ocupada, iniciar] = useTransition();
 
   const archivar = () =>
@@ -173,48 +349,65 @@ function FilaGuardada({ nota, indice }: { nota: FilaDelInbox; indice: number }) 
         ocupada && 'opacity-60',
       )}
     >
+      {seleccion && (
+        <input
+          type="checkbox"
+          id={`elegir-${nota.id}`}
+          checked={seleccion.marcada}
+          onChange={seleccion.alternar}
+          className="accent-acento mt-1 size-5 shrink-0 cursor-pointer"
+        />
+      )}
       <div className="min-w-0 flex-1">
-        <Link
-          href={`/notas/${nota.id}`}
-          className="rounded-control focus-visible:outline-acento [@media(hover:hover)]:hover:decoration-borde-fuerte block [@media(hover:hover)]:hover:underline"
-        >
-          <Texto>{nota.texto}</Texto>
-        </Link>
+        {seleccion ? (
+          <label htmlFor={`elegir-${nota.id}`} className="block cursor-pointer">
+            <Texto>{nota.texto}</Texto>
+          </label>
+        ) : (
+          <Link
+            href={`/notas/${nota.id}`}
+            className="rounded-control focus-visible:outline-acento [@media(hover:hover)]:hover:decoration-borde-fuerte block [@media(hover:hover)]:hover:underline"
+          >
+            <Texto>{nota.texto}</Texto>
+          </Link>
+        )}
         <p className="text-secundario cifras mt-1 text-[13px] leading-[18px]">
           <time title={nota.fechaCompleta}>{nota.cuando}</time>
         </p>
       </div>
-      <DropdownMenu.Root>
-        <DropdownMenu.Trigger
-          data-acciones-de-fila
-          aria-label="Acciones de la captura"
-          className="pulsable text-secundario rounded-control [@media(hover:hover)]:hover:bg-hundida data-[state=open]:bg-hundida -mr-2 inline-flex size-11 shrink-0 items-center justify-center lg:size-9"
-        >
-          <EllipsisIcon className="size-5" aria-hidden />
-        </DropdownMenu.Trigger>
-        <DropdownMenu.Portal>
-          <DropdownMenu.Content
-            align="end"
-            sideOffset={4}
-            className="border-borde bg-superficie shadow-flotante rounded-panel data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 z-50 min-w-48 origin-(--radix-dropdown-menu-content-transform-origin) border p-1 data-[state=closed]:duration-100 data-[state=open]:duration-150"
+      {!seleccion && (
+        <DropdownMenu.Root>
+          <DropdownMenu.Trigger
+            data-acciones-de-fila
+            aria-label="Acciones de la captura"
+            className="pulsable text-secundario rounded-control [@media(hover:hover)]:hover:bg-hundida data-[state=open]:bg-hundida -mr-2 inline-flex size-11 shrink-0 items-center justify-center lg:size-9"
           >
-            <DropdownMenu.Item
-              onSelect={archivar}
-              className="rounded-control data-highlighted:bg-hundida flex min-h-11 cursor-default items-center gap-3 px-3 outline-none lg:min-h-9"
+            <EllipsisIcon className="size-5" aria-hidden />
+          </DropdownMenu.Trigger>
+          <DropdownMenu.Portal>
+            <DropdownMenu.Content
+              align="end"
+              sideOffset={4}
+              className="border-borde bg-superficie shadow-flotante rounded-panel data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 z-50 min-w-48 origin-(--radix-dropdown-menu-content-transform-origin) border p-1 data-[state=closed]:duration-100 data-[state=open]:duration-150"
             >
-              <ArchiveIcon className="text-secundario size-[18px]" aria-hidden />
-              Archivar
-            </DropdownMenu.Item>
-            <DropdownMenu.Item
-              onSelect={eliminar}
-              className="rounded-control data-highlighted:bg-hundida text-peligro flex min-h-11 cursor-default items-center gap-3 px-3 outline-none lg:min-h-9"
-            >
-              <Trash2Icon className="size-[18px]" aria-hidden />
-              Eliminar
-            </DropdownMenu.Item>
-          </DropdownMenu.Content>
-        </DropdownMenu.Portal>
-      </DropdownMenu.Root>
+              <DropdownMenu.Item
+                onSelect={archivar}
+                className="rounded-control data-highlighted:bg-hundida flex min-h-11 cursor-default items-center gap-3 px-3 outline-none lg:min-h-9"
+              >
+                <ArchiveIcon className="text-secundario size-[18px]" aria-hidden />
+                Archivar
+              </DropdownMenu.Item>
+              <DropdownMenu.Item
+                onSelect={eliminar}
+                className="rounded-control data-highlighted:bg-hundida text-peligro flex min-h-11 cursor-default items-center gap-3 px-3 outline-none lg:min-h-9"
+              >
+                <Trash2Icon className="size-[18px]" aria-hidden />
+                Eliminar
+              </DropdownMenu.Item>
+            </DropdownMenu.Content>
+          </DropdownMenu.Portal>
+        </DropdownMenu.Root>
+      )}
     </li>
   );
 }

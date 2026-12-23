@@ -4,3 +4,4 @@ export { CapturaGlobal } from './interfaz/captura-global';
 export { abrirCaptura } from './interfaz/eventos';
 export { NavegacionConCaptura } from './interfaz/navegacion-con-captura';
 export { ListaDelInbox, type FilaDelInbox } from './interfaz/lista-del-inbox';
+export { OrdenarInbox, type CapturaParaOrdenar } from './interfaz/ordenar';

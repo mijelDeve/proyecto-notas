@@ -352,8 +352,8 @@ Al terminar cada etapa: ejecuta las pruebas, muestra capturas en 375 y 1440 px, 
 - [x] Árbol, mover, favoritas, archivo y papelera
 
 **Etapa 3. Ordenar y buscar**
-- [ ] Flujo para ordenar el inbox
-- [ ] Búsqueda
+- [x] Flujo para ordenar el inbox
+- [x] Búsqueda
 
 **Etapa 4. Imágenes, exportación y respaldo**
 - [ ] Adjuntos y exportación a Markdown

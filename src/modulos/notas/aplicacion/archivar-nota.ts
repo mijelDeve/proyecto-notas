@@ -35,3 +35,17 @@ export function desarchivarNota(
     return exito({ cantidad: ubicadas.length, aLaRaiz });
   });
 }
+
+/** Archiva varias notas (cada una con lo que contiene). */
+export async function archivarVarias(
+  deps: DependenciasDeNotas,
+  ids: readonly string[],
+): Promise<Resultado<{ cantidad: number }, ErrorDeNotas>> {
+  let cantidad = 0;
+  for (const id of ids) {
+    const r = await archivarNota(deps, id);
+    if (!r.ok) return r;
+    cantidad += r.valor.cantidad;
+  }
+  return exito({ cantidad });
+}

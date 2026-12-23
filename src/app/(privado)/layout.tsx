@@ -1,4 +1,5 @@
 import { connection } from 'next/server';
+import { AtajoDeBusqueda } from '@/compartido/interfaz/atajo-de-busqueda';
 import { notas } from '@/composicion/contenedor';
 import { CapturaGlobal, NavegacionConCaptura } from '@/modulos/inbox';
 import { ArbolLateral, paraLista } from '@/modulos/notas';
@@ -16,6 +17,7 @@ export default async function LayoutPrivado({ children }: { children: React.Reac
         {children}
       </main>
       <CapturaGlobal />
+      <AtajoDeBusqueda />
     </div>
   );
 }

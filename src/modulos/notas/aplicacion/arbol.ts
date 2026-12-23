@@ -2,6 +2,7 @@ import { errorDeNegocio } from '@/compartido/dominio/error-de-validacion';
 import { exito, fallo, type Resultado } from '@/compartido/dominio/resultado';
 import {
   crearNota as nuevaNota,
+  devolverAlInbox as devolver,
   marcarFavorita as marcar,
   mover,
   reordenar,
@@ -100,4 +101,32 @@ export async function marcarFavorita(
   const marcada = marcar(nota, favorita, deps.reloj.ahora());
   await deps.notas.actualizar(marcada);
   return exito(marcada);
+}
+
+/** Mueve varias notas al mismo destino. Se detiene en la primera que no se pueda mover. */
+export async function moverVarias(
+  deps: DependenciasDeNotas,
+  ids: readonly string[],
+  destinoId: string | null,
+): Promise<Resultado<{ cantidad: number }, ErrorDeNotas>> {
+  for (const id of ids) {
+    const r = await moverNota(deps, id, destinoId);
+    if (!r.ok) return r;
+  }
+  return exito({ cantidad: ids.length });
+}
+
+/** Deshace «Mover» de una captura: vuelve al inbox si sigue sin hijas. */
+export function devolverAlInbox(
+  deps: DependenciasDeNotas,
+  id: string,
+): Promise<Resultado<Nota, ErrorDeNotas>> {
+  return deps.notas.enTransaccion(async (notas) => {
+    const nota = await notas.buscar(id);
+    if (!nota) return noEncontrada();
+    const tieneHijas = (await notas.contarDescendientes(id)) > 0;
+    const devuelta = devolver(nota, tieneHijas, deps.reloj.ahora());
+    if (devuelta.ok) await notas.actualizar(devuelta.valor);
+    return devuelta;
+  });
 }

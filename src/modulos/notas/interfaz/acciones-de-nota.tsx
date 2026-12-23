@@ -179,7 +179,17 @@ export function AccionesDeNota({
         </ContenidoDeMenu>
       </Menu>
 
-      <MoverNota abierta={moviendo} alCambiar={setMoviendo} nota={nota} notas={notas} />
+      <MoverNota
+        abierta={moviendo}
+        alCambiar={setMoviendo}
+        mover={{
+          ids: [nota.id],
+          padreActual: nota.enInbox ? undefined : nota.padreId,
+          descripcion:
+            descendientes > 0 ? `«${nota.titulo}» y lo que contiene.` : `«${nota.titulo}»`,
+        }}
+        notas={notas}
+      />
 
       <Dialogo
         abierto={confirmando !== null}
