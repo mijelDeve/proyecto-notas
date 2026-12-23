@@ -43,4 +43,5 @@ La API ya es conocida porque la construimos juntos: `POST /api/v1/tasks` con una
 - **PWA.** Hay manifiesto, iconos y un acceso directo «Capturar» (`/inbox?capturar=1`). Sin HTTPS no se instala ni hay service worker (ver «Sin login ni HTTPS»).
 - **Navegación de esta etapa.** Inbox, Capturar y Ajustes. Notas y Buscar se suman cuando existan (etapas 2 y 3); no se muestran destinos vacíos.
 - **Tema por dispositivo.** Ajustes guarda «Como el sistema», «Claro» u «Oscuro» en el navegador, y se aplica antes de pintar para que no parpadee.
+- **Enter en PC.** Con puntero fino (PC), Enter guarda y Shift + Enter hace otra línea; en el celular, Enter es salto de línea y se guarda con el botón. Ctrl/Cmd + Enter guarda en ambos.
 - **Atajo global de captura:** `Ctrl/Cmd + Shift + Espacio`. En el inbox enfoca su campo; en otras pantallas abre un panel.

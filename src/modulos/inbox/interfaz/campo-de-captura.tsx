@@ -11,7 +11,8 @@ import { guardarBorrador, leerBorrador } from './borrador';
 import { encolar } from './cola-de-capturas';
 import { ENFOCAR_CAPTURA, RECUPERAR_TEXTO } from './eventos';
 
-const esMac = () => /Mac|iPhone|iPad/.test(navigator.platform);
+/** Teclado físico y puntero fino (PC): Enter guarda. En el celular, Enter es salto de línea. */
+const esPc = () => matchMedia('(pointer: fine)').matches;
 const sinSuscripcion = () => () => {};
 
 type Props = {
@@ -22,7 +23,7 @@ type Props = {
 
 /**
  * Captura rápida (NOTAS.md §8): lo único obligatorio es escribir algo. Guardar vacía el campo y
- * lo deja listo para la siguiente idea. `Ctrl/Cmd + Enter` guarda. El borrador sobrevive a cerrar la app.
+ * lo deja listo para la siguiente idea. En PC, Enter guarda (Shift + Enter, otra línea). El borrador sobrevive a cerrar la app.
  */
 export function CampoDeCaptura({ variante, alGuardar }: Props) {
   const campo = useRef<HTMLTextAreaElement>(null);
@@ -35,11 +36,6 @@ export function CampoDeCaptura({ variante, alGuardar }: Props) {
     sinSuscripcion,
     () => true,
     () => false,
-  );
-  const tecla = useSyncExternalStore(
-    sinSuscripcion,
-    () => (esMac() ? '⌘' : 'Ctrl'),
-    () => 'Ctrl',
   );
 
   const ajustarAlto = () => {
@@ -135,7 +131,9 @@ export function CampoDeCaptura({ variante, alGuardar }: Props) {
             if (error) setError(null);
           }}
           onKeyDown={(e) => {
-            if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+            if (e.key !== 'Enter' || e.nativeEvent.isComposing) return;
+            // PC: Enter guarda y Shift + Enter hace otra línea. En todos lados, Ctrl/Cmd + Enter guarda.
+            if (e.ctrlKey || e.metaKey || (!e.shiftKey && esPc())) {
               e.preventDefault();
               void guardar();
             }
@@ -161,7 +159,7 @@ export function CampoDeCaptura({ variante, alGuardar }: Props) {
         </p>
       ) : (
         <p id={`${idDelCampo}-ayuda`} className="text-tenue mt-1.5 hidden text-[13px] lg:block">
-          {tecla} + Enter para guardar
+          Enter para guardar · Shift + Enter para otra línea
         </p>
       )}
     </form>

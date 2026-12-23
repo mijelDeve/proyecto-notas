@@ -39,6 +39,25 @@ test('Ctrl + Enter guarda', async ({ page }) => {
   await expect(lista(page).getByText(texto)).toBeVisible();
 });
 
+test('en PC, Enter guarda y Shift + Enter hace otra línea; en el celular, Enter es otra línea', async ({
+  page,
+  isMobile,
+}) => {
+  await abrirInbox(page);
+  const texto = unico('Primera línea');
+  await campo(page).fill(texto);
+  await campo(page).press('Shift+Enter');
+  await campo(page).pressSequentially('segunda');
+  await expect(campo(page)).toHaveValue(`${texto}\nsegunda`);
+  await campo(page).press('Enter');
+  if (isMobile) {
+    await expect(campo(page)).toHaveValue(`${texto}\nsegunda\n`);
+    await guardar(page).click();
+  }
+  await expect(campo(page)).toHaveValue('');
+  await expect(lista(page).getByText(texto)).toBeVisible();
+});
+
 test('el borrador se conserva si se cierra la app a mitad de una idea', async ({ page }) => {
   await abrirInbox(page);
   await campo(page).fill('Una idea a medio');
